@@ -3,6 +3,60 @@
 
 {% block title %}Categories — Mini Library{% endblock %}
 
+{% block extra_css %}
+<style>
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
+}
+.category-card {
+    background: #ffffff;
+    border: 1px solid #e8e2d9;
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    transition: transform .2s ease, box-shadow .2s ease;
+    position: relative;
+    overflow: hidden;
+}
+.category-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #2d4a3e, #c9a84c);
+}
+.category-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 20px rgba(0,0,0,.10);
+}
+.category-card__icon { font-size: 2rem; line-height: 1; }
+.category-card__body { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.category-card__name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.category-card__name a:hover { color: #2d4a3e; }
+.category-card__count { font-size: 13px; color: #7a7168; font-weight: 500; }
+.category-card__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 14px;
+    border-top: 1px solid #e8e2d9;
+    flex-wrap: wrap;
+}
+@media (max-width: 600px) { .category-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 400px) { .category-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
 {% block content %}
 
 <div class="list-page">
