@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Mini Library{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar__inner">
+            <a href="{% url 'home' %}" class="navbar__logo">
+                <span class="navbar__logo-icon">📚</span>
+                <span class="navbar__logo-text">Mini Library</span>
+            </a>
+
+            <ul class="navbar__links">
+                <li><a href="{% url 'home' %}" class="navbar__link">Home</a></li>
+                <li><a href="{% url 'book_list' %}" class="navbar__link">Books</a></li>
+                <li><a href="{% url 'author_list' %}" class="navbar__link">Authors</a></li>
+                <li><a href="{% url 'category_list' %}" class="navbar__link">Categories</a></li>
+                <li><a href="{% url 'review_list' %}" class="navbar__link">Reviews</a></li>
+                <li><a href="{% url 'statistics' %}" class="navbar__link">Statistics</a></li>
+            </ul>
+
+            <div class="navbar__auth">
+                {% if request.session.user_id %}
+                    <a href="{% url 'profile' %}" class="navbar__btn navbar__btn--outline">👤 Profile</a>
+                    <a href="{% url 'logout' %}" class="navbar__btn navbar__btn--logout">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="navbar__btn navbar__btn--outline">Login</a>
+                    <a href="{% url 'register' %}" class="navbar__btn navbar__btn--primary">Register</a>
+                {% endif %}
+            </div>
+
+            <button class="navbar__burger" id="burgerBtn">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+
+        <div class="navbar__mobile" id="mobileMenu">
+            <a href="{% url 'home' %}" class="navbar__mobile-link">Home</a>
+            <a href="{% url 'book_list' %}" class="navbar__mobile-link">Books</a>
+            <a href="{% url 'author_list' %}" class="navbar__mobile-link">Authors</a>
+            <a href="{% url 'category_list' %}" class="navbar__mobile-link">Categories</a>
+            <a href="{% url 'review_list' %}" class="navbar__mobile-link">Reviews</a>
+            <a href="{% url 'statistics' %}" class="navbar__mobile-link">Statistics</a>
+            {% if request.session.user_id %}
+                <a href="{% url 'profile' %}" class="navbar__mobile-link">Profile</a>
+                <a href="{% url 'logout' %}" class="navbar__mobile-link">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="navbar__mobile-link">Login</a>
+                <a href="{% url 'register' %}" class="navbar__mobile-link">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="message message--{{ message.tags }}">
+            <span class="message__text">{{ message }}</span>
+            <button class="message__close" onclick="this.parentElement.remove()">✕</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer__inner">
+            <div class="footer__brand">
+                <span class="footer__logo">📚 Mini Library</span>
+                <p class="footer__tagline">A place for book lovers.</p>
+            </div>
+            <div class="footer__links">
+                <a href="{% url 'book_list' %}" class="footer__link">Books</a>
+                <a href="{% url 'author_list' %}" class="footer__link">Authors</a>
+                <a href="{% url 'statistics' %}" class="footer__link">Statistics</a>
+            </div>
+        </div>
+        <div class="footer__bottom">
+            <p>&copy; 2026 Mini Library. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const burger = document.getElementById('burgerBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        burger.addEventListener('click', () => {
+            mobileMenu.classList.toggle('navbar__mobile--open');
+            burger.classList.toggle('navbar__burger--open');
+        });
+
+        setTimeout(() => {
+            document.querySelectorAll('.message').forEach(m => m.remove());
+        }, 4000);
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Logged Out — Mini Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-page">
+    <div class="auth-card auth-card--centered">
+        <div class="auth-card__icon">👋</div>
+        <h1 class="auth-card__title">You've been logged out</h1>
+        <p class="auth-card__subtitle">
+            Thanks for visiting Mini Library.<br>
+            We hope to see you again soon!
+        </p>
+
+        <div class="auth-card__actions auth-card__actions--row">
+            <a href="{% url 'login' %}" class="btn btn--primary btn--lg">Log back in</a>
+            <a href="{% url 'home' %}" class="btn btn--ghost btn--lg">Back to Home</a>
+        </div>
+
+        <div class="auth-card__divider">
+            <span>or</span>
+        </div>
+
+        <p class="auth-card__small">
+            Don't have an account?
+            <a href="{% url 'register' %}" class="auth-card__link">Register here</a>
+        </p>
+    </div>
+</div>
+
+{% endblock %}

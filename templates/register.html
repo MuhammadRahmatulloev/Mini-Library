@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register — Mini Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-page">
+    <div class="auth-card">
+
+        <div class="auth-card__top">
+            <div class="auth-card__icon">📚</div>
+            <h1 class="auth-card__title">Create Account</h1>
+            <p class="auth-card__subtitle">Join Mini Library and start exploring books today.</p>
+        </div>
+
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
+
+            <div class="auth-form__group">
+                <label class="auth-form__label" for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    class="auth-form__input"
+                    placeholder="Choose a username"
+                    required
+                    autocomplete="username"
+                >
+            </div>
+
+            <div class="auth-form__group">
+                <label class="auth-form__label" for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="auth-form__input"
+                    placeholder="you@example.com"
+                    required
+                    autocomplete="email"
+                >
+            </div>
+
+            <div class="auth-form__group">
+                <label class="auth-form__label" for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="auth-form__input"
+                    placeholder="Create a strong password"
+                    required
+                    autocomplete="new-password"
+                >
+            </div>
+
+            <div class="auth-form__group">
+                <label class="auth-form__label" for="confirm_password">Confirm Password</label>
+                <input
+                    type="password"
+                    id="confirm_password"
+                    name="confirm_password"
+                    class="auth-form__input"
+                    placeholder="Repeat your password"
+                    required
+                    autocomplete="new-password"
+                >
+            </div>
+
+            <button type="submit" class="btn btn--primary auth-form__submit">Create Account</button>
+        </form>
+
+        <div class="auth-card__divider"><span>or</span></div>
+
+        <p class="auth-card__small" style="text-align:center;">
+            Already have an account?
+            <a href="{% url 'login' %}" class="auth-card__link">Sign in</a>
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}

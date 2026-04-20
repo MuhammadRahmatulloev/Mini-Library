@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Books — Mini Library{% endblock %}
+
+{% block content %}
+
+<div class="list-page">
+    <div class="list-page__inner">
+
+        <div class="list-page__header">
+            <div class="list-page__header-text">
+                <h1 class="page-header__title">Books</h1>
+                <p class="page-header__subtitle">Explore our full collection of books.</p>
+            </div>
+            {% if request.session.user_id %}
+            <a href="{% url 'book_create' %}" class="btn btn--primary">+ Add Book</a>
+            {% endif %}
+        </div>
+
+        <div class="filter-card">
+            <h3 class="filter-card__title">Search & Filter</h3>
+            <form method="GET" class="filter-form">
+                <div class="filter-form__fields">
+                    {% for field in filter.form %}
+                    <div class="filter-form__group">
+                        <label class="filter-form__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="filter-form__actions">
+                    <button type="submit" class="btn btn--primary">Filter</button>
+                    <a href="{% url 'book_list' %}" class="btn btn--ghost">Clear</a>
+                    <label class="filter-form__checkbox-label">
+                        <input type="checkbox" name="exclude_expensive" {% if request.GET.exclude_expensive %}checked{% endif %}>
+                        Exclude books over $1000
+                    </label>
+                </div>
+            </form>
+        </div>
+
+        <div class="results-count">
+            Showing <strong>{{ books|length }}</strong> book{{ books|length|pluralize }}
+        </div>
+
+        {% if books %}
+        <div class="book-grid">
+            {% for book in books %}
+            <article class="book-card">
+                <a href="{% url 'book_detail' book.id %}" class="book-card__img-wrap">
+                    {% if book.cover_image %}
+                        <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="book-card__img">
+                    {% else %}
+                        <div class="book-card__no-img"><span>📖</span></div>
+                    {% endif %}
+                    <div class="book-card__overlay">
+                        <span class="book-card__view">View</span>
+                    </div>
+                </a>
+                <div class="book-card__body">
+                    <span class="book-card__category">{{ book.category.name }}</span>
+                    <h3 class="book-card__title">
+                        <a href="{% url 'book_detail' book.id %}">{{ book.title }}</a>
+                    </h3>
+                    <p class="book-card__author">by {{ book.author.full_name }}</p>
+                    <div class="book-card__footer">
+                        <span class="book-card__price">${{ book.price }}</span>
+                        <div class="book-card__actions">
+                            <a href="{% url 'book_detail' book.id %}" class="btn btn--sm btn--outline">Details</a>
+                            {% if request.session.user_id %}
+                            <a href="{% url 'book_update' book.id %}" class="btn btn--sm btn--ghost">✏️</a>
+                            <a href="{% url 'book_delete' book.id %}" class="btn btn--sm btn--danger">🗑</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state__icon">📚</div>
+            <h3 class="empty-state__title">No books found</h3>
+            <p class="empty-state__text">Try a different search or add a new book.</p>
+            {% if request.session.user_id %}
+            <a href="{% url 'book_create' %}" class="btn btn--primary">Add Book</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

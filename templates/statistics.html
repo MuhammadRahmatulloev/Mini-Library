@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Statistics — Mini Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/statistics.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="stats-page">
+    <div class="stats-page__inner">
+
+        <div class="page-header">
+            <h1 class="page-header__title">Library Statistics</h1>
+            <p class="page-header__subtitle">An overview of everything happening in the library.</p>
+        </div>
+
+        <div class="stat-cards">
+            <div class="stat-card stat-card--blue">
+                <div class="stat-card__icon">📚</div>
+                <div class="stat-card__body">
+                    <span class="stat-card__num">{{ total_books }}</span>
+                    <span class="stat-card__label">Total Books</span>
+                </div>
+            </div>
+
+            <div class="stat-card stat-card--green">
+                <div class="stat-card__icon">💰</div>
+                <div class="stat-card__body">
+                    <span class="stat-card__num">
+                        {% if avg_price %}
+                            ${{ avg_price|floatformat:2 }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </span>
+                    <span class="stat-card__label">Average Price</span>
+                </div>
+            </div>
+
+            <div class="stat-card stat-card--amber">
+                <div class="stat-card__icon">✍️</div>
+                <div class="stat-card__body">
+                    <span class="stat-card__num">{{ authors_with_book_count|length }}</span>
+                    <span class="stat-card__label">Total Authors</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <h2 class="stats-section__title">Book Ratings</h2>
+            <p class="stats-section__subtitle">Average rating and review count per book</p>
+
+            <div class="stats-table-wrap">
+                <table class="stats-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Book</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Avg Rating</th>
+                            <th>Reviews</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books_with_avg_rating %}
+                        <tr>
+                            <td class="stats-table__num">{{ forloop.counter }}</td>
+                            <td>
+                                <a href="{% url 'book_detail' book.id %}" class="stats-table__link">
+                                    {{ book.title }}
+                                </a>
+                            </td>
+                            <td>{{ book.author.full_name }}</td>
+                            <td>
+                                <span class="stats-table__badge">{{ book.category.name }}</span>
+                            </td>
+                            <td>${{ book.price }}</td>
+                            <td>
+                                {% if book.avg_rating %}
+                                    <div class="rating-display">
+                                        <span class="rating-display__star">★</span>
+                                        <span class="rating-display__num">{{ book.avg_rating|floatformat:1 }}</span>
+                                    </div>
+                                {% else %}
+                                    <span class="stats-table__none">No reviews</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="stats-table__count">{{ book.review_count }}</span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="stats-table__empty">No books found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <h2 class="stats-section__title">Authors by Book Count</h2>
+            <p class="stats-section__subtitle">Most productive authors in the library</p>
+
+            <div class="author-stats-grid">
+                {% for author in authors_with_book_count %}
+                <div class="author-stat-card">
+                    <div class="author-stat-card__rank">#{{ forloop.counter }}</div>
+                    <div class="author-stat-card__body">
+                        <a href="{% url 'author_detail' author.id %}" class="author-stat-card__name">
+                            {{ author.full_name }}
+                        </a>
+                        <p class="author-stat-card__bio">{{ author.bio|truncatechars:80 }}</p>
+                    </div>
+                    <div class="author-stat-card__count">
+                        <span class="author-stat-card__num">{{ author.book_count }}</span>
+                        <span class="author-stat-card__label">books</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <div class="empty-state__icon">📭</div>
+                    <h3 class="empty-state__title">No authors found</h3>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

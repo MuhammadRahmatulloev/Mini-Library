@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete Category — Mini Library{% endblock %}
+
+{% block content %}
+
+<div class="confirm-page">
+    <div class="confirm-card confirm-card--danger">
+
+        <div class="confirm-card__icon">🗑</div>
+        <h1 class="confirm-card__title">Delete Category</h1>
+        <p class="confirm-card__text">
+            Are you sure you want to delete
+            <strong>{{ category.name }}</strong>?
+        </p>
+        <div class="confirm-card__warning">
+            ⚠️ This will also delete all books in this category. This action cannot be undone.
+        </div>
+
+        <div class="confirm-preview">
+            <div class="confirm-preview__avatar" style="border-radius: var(--radius-sm); font-size: 1.5rem;">
+                📂
+            </div>
+            <div class="confirm-preview__info">
+                <span class="confirm-preview__name">{{ category.name }}</span>
+                <span class="confirm-preview__sub">
+                    {{ category.book_set.count }} book{{ category.book_set.count|pluralize }}
+                </span>
+            </div>
+        </div>
+
+        <form method="POST" class="confirm-card__form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--danger btn--lg">Yes, Delete Category</button>
+            <a href="{% url 'category_detail' category.id %}" class="btn btn--ghost btn--lg">Cancel</a>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

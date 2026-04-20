@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Categories — Mini Library{% endblock %}
+
+{% block content %}
+
+<div class="list-page">
+    <div class="list-page__inner">
+
+        <div class="list-page__header">
+            <div class="list-page__header-text">
+                <h1 class="page-header__title">Categories</h1>
+                <p class="page-header__subtitle">Browse all book categories in our library.</p>
+            </div>
+            {% if request.session.user_id %}
+            <a href="{% url 'category_create' %}" class="btn btn--primary">+ Add Category</a>
+            {% endif %}
+        </div>
+
+        <div class="filter-card">
+            <h3 class="filter-card__title">Search</h3>
+            <form method="GET" class="filter-form">
+                <div class="filter-form__fields">
+                    {% for field in filter.form %}
+                    <div class="filter-form__group">
+                        <label class="filter-form__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="filter-form__actions">
+                    <button type="submit" class="btn btn--primary">Search</button>
+                    <a href="{% url 'category_list' %}" class="btn btn--ghost">Clear</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="results-count">
+            Showing <strong>{{ categories|length }}</strong> categor{{ categories|length|pluralize:"y,ies" }}
+        </div>
+
+        {% if categories %}
+        <div class="category-grid">
+            {% for category in categories %}
+            <div class="category-card">
+                <div class="category-card__icon">📂</div>
+                <div class="category-card__body">
+                    <h3 class="category-card__name">
+                        <a href="{% url 'category_detail' category.id %}">{{ category.name }}</a>
+                    </h3>
+                    <span class="category-card__count">
+                        {{ category.book_set.count }} book{{ category.book_set.count|pluralize }}
+                    </span>
+                </div>
+                <div class="category-card__actions">
+                    <a href="{% url 'category_detail' category.id %}" class="btn btn--sm btn--outline">View</a>
+                    {% if request.session.user_id %}
+                    <a href="{% url 'category_update' category.id %}" class="btn btn--sm btn--ghost">✏️</a>
+                    <a href="{% url 'category_delete' category.id %}" class="btn btn--sm btn--danger">🗑</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state__icon">📭</div>
+            <h3 class="empty-state__title">No categories found</h3>
+            <p class="empty-state__text">Try a different search or add a new category.</p>
+            {% if request.session.user_id %}
+            <a href="{% url 'category_create' %}" class="btn btn--primary">Add Category</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

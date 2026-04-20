@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ author.full_name }} — Mini Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/authors.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="detail-page">
+    <div class="detail-page__inner">
+
+        <nav class="breadcrumb">
+            <a href="{% url 'home' %}" class="breadcrumb__link">Home</a>
+            <span class="breadcrumb__sep">›</span>
+            <a href="{% url 'author_list' %}" class="breadcrumb__link">Authors</a>
+            <span class="breadcrumb__sep">›</span>
+            <span class="breadcrumb__current">{{ author.full_name }}</span>
+        </nav>
+
+        <div class="author-profile">
+            <div class="author-profile__avatar">
+                {{ author.full_name|first|upper }}
+            </div>
+            <div class="author-profile__info">
+                <h1 class="author-profile__name">{{ author.full_name }}</h1>
+                <div class="author-profile__meta">
+                    <span class="author-profile__badge">Author</span>
+                    <span class="author-profile__books-count">
+                        📚 {{ author.book_set.count }} book{{ author.book_set.count|pluralize }}
+                    </span>
+                </div>
+                <p class="author-profile__bio">{{ author.bio }}</p>
+
+                {% if request.session.user_id %}
+                <div class="author-profile__actions">
+                    <a href="{% url 'author_update' author.id %}" class="btn btn--outline">✏️ Edit</a>
+                    <a href="{% url 'author_delete' author.id %}" class="btn btn--danger">🗑 Delete</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2 class="detail-section__title">
+                Books by {{ author.full_name }}
+                <span class="detail-section__count">{{ author.book_set.count }}</span>
+            </h2>
+
+            {% if author.book_set.all %}
+            <div class="book-grid book-grid--compact">
+                {% for book in author.book_set.all %}
+                <article class="book-card book-card--sm">
+                    <a href="{% url 'book_detail' book.id %}" class="book-card__img-wrap">
+                        {% if book.cover_image %}
+                            <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="book-card__img">
+                        {% else %}
+                            <div class="book-card__no-img">
+                                <span>📖</span>
+                            </div>
+                        {% endif %}
+                        <div class="book-card__overlay">
+                            <span class="book-card__view">View</span>
+                        </div>
+                    </a>
+                    <div class="book-card__body">
+                        <span class="book-card__category">{{ book.category.name }}</span>
+                        <h3 class="book-card__title">
+                            <a href="{% url 'book_detail' book.id %}">{{ book.title }}</a>
+                        </h3>
+                        <div class="book-card__footer">
+                            <span class="book-card__price">${{ book.price }}</span>
+                            <a href="{% url 'book_detail' book.id %}" class="book-card__btn">Details</a>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state empty-state--inline">
+                <div class="empty-state__icon">📭</div>
+                <p class="empty-state__text">This author has no books yet.</p>
+                {% if request.session.user_id %}
+                <a href="{% url 'book_create' %}" class="btn btn--sm btn--primary">Add a Book</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-page__back">
+            <a href="{% url 'author_list' %}" class="btn btn--ghost">← Back to Authors</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,228 @@
+/* ============================================================
+   HOME.CSS — Hero, QuickStats, CTA
+   ============================================================ */
+
+/* --- HERO --- */
+.hero {
+    position: relative;
+    background: linear-gradient(135deg, var(--color-primary) 0%, #1a3326 100%);
+    color: #fff;
+    overflow: hidden;
+    min-height: 520px;
+    display: flex;
+    align-items: center;
+}
+.hero__bg-pattern {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(circle at 20% 50%, rgba(201,168,76,.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255,255,255,.05) 0%, transparent 40%);
+    pointer-events: none;
+}
+.hero__inner {
+    position: relative;
+    z-index: 1;
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 80px var(--gap);
+}
+.hero__eyebrow {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--color-accent);
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+.hero__title {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    margin-bottom: 24px;
+    color: #fff;
+}
+.hero__subtitle {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: rgba(255,255,255,.8);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+}
+.hero__actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+/* Hero кнопки — сильная специфичность чтобы перебить base.css */
+.hero .hero__actions a.btn--primary,
+.hero .hero__actions a.btn--primary:link,
+.hero .hero__actions a.btn--primary:visited {
+    background: #c9a84c !important;
+    border-color: #c9a84c !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 16px rgba(201,168,76,.45);
+}
+.hero .hero__actions a.btn--primary:hover {
+    background: #b8922e !important;
+    border-color: #b8922e !important;
+    box-shadow: 0 6px 20px rgba(201,168,76,.55);
+    transform: translateY(-1px);
+}
+
+.hero .hero__actions a.btn--ghost,
+.hero .hero__actions a.btn--ghost:link,
+.hero .hero__actions a.btn--ghost:visited {
+    background: rgba(255,255,255,.18) !important;
+    border-color: rgba(255,255,255,.75) !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    backdrop-filter: blur(4px);
+}
+.hero .hero__actions a.btn--ghost:hover {
+    background: rgba(255,255,255,.32) !important;
+    border-color: #fff !important;
+    transform: translateY(-1px);
+}
+
+/* Decorative floating emojis */
+.hero__decoration {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 40%;
+    pointer-events: none;
+}
+.hero__book {
+    position: absolute;
+    font-size: 5rem;
+    animation: float 5s ease-in-out infinite;
+    filter: drop-shadow(0 8px 24px rgba(0,0,0,.3));
+    opacity: .8;
+}
+.hero__book--1 { top: 15%; right: 25%; animation-delay: 0s; }
+.hero__book--2 { top: 45%; right: 10%; animation-delay: 1.5s; font-size: 4rem; }
+.hero__book--3 { top: 68%; right: 35%; animation-delay: 3s; font-size: 3rem; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50%       { transform: translateY(-20px) rotate(3deg); }
+}
+
+/* --- QUICK STATS BAR --- */
+.quickstats {
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+.quickstats__inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 28px var(--gap);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+}
+.quickstats__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 48px;
+    gap: 4px;
+}
+.quickstats__num {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    line-height: 1;
+}
+.quickstats__label {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-weight: 500;
+}
+.quickstats__divider {
+    width: 1px;
+    height: 48px;
+    background: var(--color-border);
+    flex-shrink: 0;
+}
+
+/* --- BOOKS SECTION --- */
+.books-section {
+    padding: 64px 0;
+}
+.books-section__inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0 var(--gap);
+}
+
+/* --- CTA --- */
+.cta {
+    background: linear-gradient(135deg, var(--color-accent) 0%, #b8922e 100%);
+    padding: 80px var(--gap);
+    text-align: center;
+}
+.cta__inner { max-width: 600px; margin: 0 auto; }
+.cta__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 16px;
+}
+.cta__text {
+    color: rgba(255,255,255,.85);
+    font-size: 1.05rem;
+    margin-bottom: 36px;
+    line-height: 1.7;
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 768px) {
+    .hero__decoration { display: none; }
+    .quickstats__item { padding: 0 20px; }
+    .quickstats__num { font-size: 1.6rem; }
+}
+@media (max-width: 480px) {
+    .quickstats__inner { flex-wrap: wrap; }
+    .quickstats__divider { display: none; }
+    .quickstats__item { padding: 12px 24px; }
+}
+
+/* --- HERO КНОПКИ (отдельные классы, без конфликтов) --- */
+.hero-btn {
+    transition: all .22s ease !important;
+}
+.hero-btn--gold {
+    background: #c9a84c !important;
+    border-color: #c9a84c !important;
+    color: #1a1612 !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 18px rgba(201,168,76,.5);
+}
+.hero-btn--gold:hover {
+    background: #b8922e !important;
+    border-color: #b8922e !important;
+    box-shadow: 0 6px 24px rgba(201,168,76,.65);
+    transform: translateY(-2px);
+}
+.hero-btn--white {
+    background: rgba(255,255,255,.15) !important;
+    border-color: rgba(255,255,255,.8) !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+}
+.hero-btn--white:hover {
+    background: rgba(255,255,255,.3) !important;
+    border-color: #fff !important;
+    transform: translateY(-2px);
+}

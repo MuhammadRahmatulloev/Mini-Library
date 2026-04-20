@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add Category — Mini Library{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+{% endblock %}
+{% block content %}
+
+<div class="form-page">
+    <div class="form-page__inner">
+
+        <nav class="breadcrumb">
+            <a href="{% url 'home' %}" class="breadcrumb__link">Home</a>
+            <span class="breadcrumb__sep">›</span>
+            <a href="{% url 'category_list' %}" class="breadcrumb__link">Categories</a>
+            <span class="breadcrumb__sep">›</span>
+            <span class="breadcrumb__current">Add Category</span>
+        </nav>
+
+        <div class="form-card">
+            <div class="form-card__header">
+                <div class="form-card__header-icon">📂</div>
+                <div>
+                    <h1 class="form-card__title">Add New Category</h1>
+                    <p class="form-card__subtitle">Create a new category to organize books.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="form-body">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label" for="name">Category Name <span class="form-required">*</span></label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        class="form-input"
+                        placeholder="e.g. Science Fiction"
+                        required
+                    >
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary btn--lg">Create Category</button>
+                    <a href="{% url 'category_list' %}" class="btn btn--ghost btn--lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

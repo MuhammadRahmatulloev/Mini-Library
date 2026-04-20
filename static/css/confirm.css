@@ -1,0 +1,136 @@
+/* ============================================================
+   CONFIRM.CSS — Delete / Confirmation pages
+   ============================================================ */
+
+.confirm-page {
+    min-height: calc(100vh - var(--navbar-h) - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px var(--gap);
+}
+
+.confirm-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+}
+.confirm-card--danger::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--color-danger);
+}
+
+.confirm-card__icon { font-size: 3rem; margin-bottom: 16px; }
+.confirm-card__title {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+.confirm-card__text {
+    font-size: 15px;
+    color: var(--color-text-muted);
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+.confirm-card__text strong { color: var(--color-text); font-weight: 700; }
+
+/* Warning box */
+.confirm-card__warning {
+    background: rgba(192,57,43,.08);
+    border: 1px solid rgba(192,57,43,.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #922b21;
+    line-height: 1.5;
+    margin-bottom: 28px;
+    text-align: left;
+}
+
+/* Preview block (shows what's being deleted) */
+.confirm-preview {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    text-align: left;
+}
+.confirm-preview__avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-primary), #4a7a68);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.confirm-preview__img {
+    width: 48px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    flex-shrink: 0;
+}
+.confirm-preview__no-img {
+    width: 48px;
+    height: 64px;
+    background: linear-gradient(135deg, #e8e2d9, #d4cdc2);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+}
+.confirm-preview__info { flex: 1; min-width: 0; }
+.confirm-preview__name {
+    display: block;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+}
+.confirm-preview__sub {
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+/* Form buttons */
+.confirm-card__form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.confirm-card__form .btn {
+    width: 100%;
+    justify-content: center;
+    font-size: 15px;
+}
+
+@media (max-width: 480px) {
+    .confirm-card { padding: 32px 20px; }
+}

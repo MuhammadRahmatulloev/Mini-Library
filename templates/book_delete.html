@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete Book — Mini Library{% endblock %}
+
+{% block content %}
+
+<div class="confirm-page">
+    <div class="confirm-card confirm-card--danger">
+
+        <div class="confirm-card__icon">🗑</div>
+        <h1 class="confirm-card__title">Delete Book</h1>
+        <p class="confirm-card__text">
+            Are you sure you want to delete
+            <strong>{{ book.title }}</strong>?
+        </p>
+        <div class="confirm-card__warning">
+            ⚠️ This will also delete all reviews for this book. This action cannot be undone.
+        </div>
+
+        <div class="confirm-preview">
+            <div class="confirm-preview__avatar" style="border-radius: var(--radius-sm); font-size: 1.5rem; overflow: hidden;">
+                {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm);">
+                {% else %}
+                    📖
+                {% endif %}
+            </div>
+            <div class="confirm-preview__info">
+                <span class="confirm-preview__name">{{ book.title }}</span>
+                <span class="confirm-preview__sub">
+                    by {{ book.author.full_name }} · {{ book.category.name }} · ${{ book.price }}
+                </span>
+            </div>
+        </div>
+
+        <form method="POST" class="confirm-card__form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--danger btn--lg">Yes, Delete Book</button>
+            <a href="{% url 'book_detail' book.id %}" class="btn btn--ghost btn--lg">Cancel</a>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

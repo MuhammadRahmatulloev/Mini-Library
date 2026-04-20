@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile — Mini Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-page">
+    <div class="profile-page__inner">
+
+        <div class="profile-header">
+            <div class="profile-header__avatar">
+                {{ user.username|first|upper }}
+            </div>
+            <div class="profile-header__info">
+                <h1 class="profile-header__name">{{ user.username }}</h1>
+                <p class="profile-header__email">{{ user.email }}</p>
+                <div class="profile-header__badges">
+                    {% if user.is_active %}
+                        <span class="profile-badge profile-badge--active">✓ Email Verified</span>
+                    {% else %}
+                        <span class="profile-badge profile-badge--inactive">✗ Not Verified</span>
+                    {% endif %}
+                    <span class="profile-badge profile-badge--default">
+                        📚 {{ user_books|length }} book{{ user_books|length|pluralize }}
+                    </span>
+                    <span class="profile-badge profile-badge--default">
+                        💬 {{ user_reviews|length }} review{{ user_reviews|length|pluralize }}
+                    </span>
+                </div>
+                <div class="profile-header__actions">
+                    <a href="{% url 'change_password' %}" class="btn btn--outline">🔒 Change Password</a>
+                    <a href="{% url 'logout' %}" class="btn btn--ghost">Logout</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <div class="profile-section__header">
+                <h2 class="profile-section__title">My Books</h2>
+                <a href="{% url 'book_create' %}" class="btn btn--sm btn--primary">+ Add Book</a>
+            </div>
+
+            {% if user_books %}
+            <div class="book-grid">
+                {% for book in user_books %}
+                <article class="book-card">
+                    <a href="{% url 'book_detail' book.id %}" class="book-card__img-wrap">
+                        {% if book.cover_image %}
+                            <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="book-card__img">
+                        {% else %}
+                            <div class="book-card__no-img"><span>📖</span></div>
+                        {% endif %}
+                        <div class="book-card__overlay">
+                            <span class="book-card__view">View</span>
+                        </div>
+                    </a>
+                    <div class="book-card__body">
+                        <span class="book-card__category">{{ book.category.name }}</span>
+                        <h3 class="book-card__title">
+                            <a href="{% url 'book_detail' book.id %}">{{ book.title }}</a>
+                        </h3>
+                        <p class="book-card__author">by {{ book.author.full_name }}</p>
+                        <div class="book-card__footer">
+                            <span class="book-card__price">${{ book.price }}</span>
+                            <div class="book-card__mgmt">
+                                <a href="{% url 'book_update' book.id %}" class="book-card__mgmt-btn">✏️</a>
+                                <a href="{% url 'book_delete' book.id %}" class="book-card__mgmt-btn book-card__mgmt-btn--danger">🗑</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state empty-state--inline">
+                <div class="empty-state__icon">📭</div>
+                <h3 class="empty-state__title">No books yet</h3>
+                <p class="empty-state__text">You haven't added any books.</p>
+                <a href="{% url 'book_create' %}" class="btn btn--primary">Add Your First Book</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="profile-section">
+            <div class="profile-section__header">
+                <h2 class="profile-section__title">My Reviews</h2>
+                <a href="{% url 'review_create' %}" class="btn btn--sm btn--outline">+ Write Review</a>
+            </div>
+
+            {% if user_reviews %}
+            <div class="review-list">
+                {% for review in user_reviews %}
+                <div class="review-card">
+                    <div class="review-card__header">
+                        <a href="{% url 'book_detail' review.book.id %}" class="review-card__book-title">
+                            📖 {{ review.book.title }}
+                        </a>
+                        <div class="review-card__rating">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= review.rating %}
+                                    <span class="review-card__star review-card__star--filled">★</span>
+                                {% else %}
+                                    <span class="review-card__star">★</span>
+                                {% endif %}
+                            {% endfor %}
+                            <span class="review-card__rating-num">{{ review.rating }}/5</span>
+                        </div>
+                    </div>
+                    <p class="review-card__text">{{ review.text }}</p>
+                    <div class="review-card__footer">
+                        <span class="review-card__date">{{ review.created_at|date:"M d, Y" }}</span>
+                        <div class="review-card__actions">
+                            <a href="{% url 'review_update' review.id %}" class="btn btn--sm btn--outline">Edit</a>
+                            <a href="{% url 'review_delete' review.id %}" class="btn btn--sm btn--danger">Delete</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state empty-state--inline">
+                <div class="empty-state__icon">💬</div>
+                <h3 class="empty-state__title">No reviews yet</h3>
+                <p class="empty-state__text">Share your thoughts on books you've read.</p>
+                <a href="{% url 'review_create' %}" class="btn btn--primary">Write a Review</a>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

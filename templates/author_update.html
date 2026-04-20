@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit {{ author.full_name }} — Mini Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="form-page">
+    <div class="form-page__inner">
+
+        <nav class="breadcrumb">
+            <a href="{% url 'home' %}" class="breadcrumb__link">Home</a>
+            <span class="breadcrumb__sep">›</span>
+            <a href="{% url 'author_list' %}" class="breadcrumb__link">Authors</a>
+            <span class="breadcrumb__sep">›</span>
+            <a href="{% url 'author_detail' author.id %}" class="breadcrumb__link">{{ author.full_name }}</a>
+            <span class="breadcrumb__sep">›</span>
+            <span class="breadcrumb__current">Edit</span>
+        </nav>
+
+        <div class="form-card">
+            <div class="form-card__header">
+                <div class="form-card__header-avatar">
+                    {{ author.full_name|first|upper }}
+                </div>
+                <div>
+                    <h1 class="form-card__title">Edit Author</h1>
+                    <p class="form-card__subtitle">Update the profile of <strong>{{ author.full_name }}</strong>.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="form-body">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label" for="full_name">Full Name <span class="form-required">*</span></label>
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        class="form-input"
+                        value="{{ author.full_name }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="bio">Biography <span class="form-required">*</span></label>
+                    <textarea
+                        id="bio"
+                        name="bio"
+                        class="form-input form-textarea"
+                        rows="6"
+                        required
+                    >{{ author.bio }}</textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary btn--lg">Save Changes</button>
+                    <a href="{% url 'author_detail' author.id %}" class="btn btn--ghost btn--lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

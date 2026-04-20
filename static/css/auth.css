@@ -1,0 +1,119 @@
+/* ============================================================
+   AUTH.CSS — Login, Register, Logout, Password pages
+   ============================================================ */
+
+.auth-page {
+    min-height: calc(100vh - var(--navbar-h) - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px var(--gap);
+    background: radial-gradient(ellipse at 60% 40%, rgba(45,74,62,.06) 0%, transparent 60%);
+}
+
+.auth-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 460px;
+    box-shadow: var(--shadow-lg);
+}
+.auth-card--centered { text-align: center; }
+
+.auth-card__icon {
+    font-size: 3.5rem;
+    margin-bottom: 16px;
+}
+.auth-card__title {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--color-text);
+}
+.auth-card__subtitle {
+    color: var(--color-text-muted);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 32px;
+}
+
+/* Form */
+.auth-form { display: flex; flex-direction: column; gap: 18px; }
+.auth-form__group { display: flex; flex-direction: column; gap: 6px; }
+.auth-form__label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+.auth-form__input {
+    padding: 12px 16px;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    transition: border-color .15s, box-shadow .15s;
+    width: 100%;
+}
+.auth-form__input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(45,74,62,.1);
+}
+.auth-form__input::placeholder { color: #b0a898; }
+
+.auth-form__submit {
+    margin-top: 8px;
+    width: 100%;
+    justify-content: center;
+    padding: 13px;
+    font-size: 15px;
+}
+
+/* Divider */
+.auth-card__divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+.auth-card__divider::before,
+.auth-card__divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+}
+
+/* Links */
+.auth-card__small { font-size: 14px; color: var(--color-text-muted); }
+.auth-card__link { color: var(--color-primary); font-weight: 600; }
+.auth-card__link:hover { text-decoration: underline; }
+
+/* Actions row */
+.auth-card__actions { display: flex; flex-direction: column; gap: 12px; width: 100%; margin-bottom: 24px; }
+.auth-card__actions--row { flex-direction: row; justify-content: center; flex-wrap: wrap; }
+.auth-card__actions .btn { justify-content: center; }
+.auth-card__actions--row .btn { flex: 1; min-width: 140px; justify-content: center; }
+
+/* Forgot link inside form */
+.auth-form__forgot {
+    text-align: right;
+    font-size: 13px;
+    color: var(--color-primary);
+    font-weight: 500;
+    margin-top: -8px;
+}
+.auth-form__forgot:hover { text-decoration: underline; }
+
+@media (max-width: 480px) {
+    .auth-card { padding: 32px 24px; }
+    .auth-card__actions--row { flex-direction: column; }
+}

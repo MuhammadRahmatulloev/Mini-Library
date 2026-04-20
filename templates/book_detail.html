@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ book.title }} — Mini Library{% endblock %}
+
+{% block content %}
+
+<div class="detail-page">
+    <div class="detail-page__inner">
+
+        <nav class="breadcrumb">
+            <a href="{% url 'home' %}" class="breadcrumb__link">Home</a>
+            <span class="breadcrumb__sep">›</span>
+            <a href="{% url 'book_list' %}" class="breadcrumb__link">Books</a>
+            <span class="breadcrumb__sep">›</span>
+            <span class="breadcrumb__current">{{ book.title }}</span>
+        </nav>
+
+        <div class="book-detail">
+            <div class="book-detail__cover">
+                {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="book-detail__img">
+                {% else %}
+                    <div class="book-detail__no-img">📖</div>
+                {% endif %}
+            </div>
+
+            <div class="book-detail__info">
+                <span class="book-detail__category">{{ book.category.name }}</span>
+                <h1 class="book-detail__title">{{ book.title }}</h1>
+                <p class="book-detail__author">
+                    by <a href="{% url 'author_detail' book.author.id %}" class="book-detail__author-link">{{ book.author.full_name }}</a>
+                </p>
+                <div class="book-detail__price">${{ book.price }}</div>
+
+                <div class="book-detail__meta">
+                    <span class="book-detail__meta-item">
+                        📅 Added {{ book.created_at|date:"M d, Y" }}
+                    </span>
+                    <span class="book-detail__meta-item">
+                        👤 by {{ book.created_by.username }}
+                    </span>
+                </div>
+
+                <div class="book-detail__description">
+                    <h3 class="book-detail__desc-title">Description</h3>
+                    <p>{{ book.description }}</p>
+                </div>
+
+                {% if request.session.user_id %}
+                <div class="book-detail__actions">
+                    <a href="{% url 'book_update' book.id %}" class="btn btn--outline">✏️ Edit Book</a>
+                    <a href="{% url 'book_delete' book.id %}" class="btn btn--danger">🗑 Delete Book</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2 class="detail-section__title">
+                Reviews
+                <span class="detail-section__count">{{ book.review_set.count }}</span>
+            </h2>
+
+            {% if request.session.user_id %}
+            <a href="{% url 'review_create' %}" class="btn btn--primary btn--sm" style="margin-bottom: 1.5rem; display: inline-block;">+ Write a Review</a>
+            {% endif %}
+
+            {% if book.review_set.all %}
+            <div class="review-list">
+                {% for review in book.review_set.all %}
+                <div class="review-card">
+                    <div class="review-card__header">
+                        <div class="review-card__left">
+                            <div class="review-card__avatar">{{ review.user.username|first|upper }}</div>
+                            <span class="review-card__user">{{ review.user.username }}</span>
+                        </div>
+                        <div class="review-card__rating">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= review.rating %}
+                                    <span class="review-card__star review-card__star--filled">★</span>
+                                {% else %}
+                                    <span class="review-card__star">★</span>
+                                {% endif %}
+                            {% endfor %}
+                            <span class="review-card__rating-num">{{ review.rating }}/5</span>
+                        </div>
+                    </div>
+                    <p class="review-card__text">{{ review.text }}</p>
+                    <div class="review-card__footer">
+                        <span class="review-card__date">{{ review.created_at|date:"M d, Y" }}</span>
+                        <div class="review-card__actions">
+                            <a href="{% url 'review_detail' review.id %}" class="btn btn--sm btn--outline">View</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state empty-state--inline">
+                <div class="empty-state__icon">💬</div>
+                <p class="empty-state__text">No reviews yet. Be the first to review this book!</p>
+                {% if request.session.user_id %}
+                <a href="{% url 'review_create' %}" class="btn btn--primary">Write a Review</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-page__back">
+            <a href="{% url 'book_list' %}" class="btn btn--ghost">← Back to Books</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

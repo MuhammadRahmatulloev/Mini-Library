@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Check Your Email — Mini Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-page">
+    <div class="auth-card auth-card--centered">
+
+        <div class="check-email__envelope">✉️</div>
+        <h1 class="auth-card__title">Check Your Email</h1>
+        <p class="auth-card__subtitle">
+            We've sent you an email with instructions.<br>
+            Please check your inbox and follow the link.
+        </p>
+
+        <div class="check-email__tips">
+            <p class="check-email__tip">
+                <span class="check-email__tip-icon">📁</span>
+                Don't see it? Check your <strong>spam or junk</strong> folder.
+            </p>
+            <p class="check-email__tip">
+                <span class="check-email__tip-icon">⏱</span>
+                The link may take a few minutes to arrive.
+            </p>
+        </div>
+
+        {% if verify_link %}
+        <div class="check-email__dev">
+            <p class="check-email__dev-label">🛠 Dev mode — direct link:</p>
+            <a href="{{ verify_link }}" class="check-email__dev-link" style="color: blue;">Click to verify!</a>
+        </div>
+        {% endif %}
+
+        <div class="auth-card__actions" style="margin-top: 32px;">
+            <a href="{% url 'login' %}" class="btn btn--primary btn--lg">Go to Login</a>
+            <a href="{% url 'home' %}" class="btn btn--ghost btn--lg">Back to Home</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

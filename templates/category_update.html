@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit {{ category.name }} — Mini Library{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+{% endblock %}
+{% block content %}
+
+<div class="form-page">
+    <div class="form-page__inner">
+
+        <nav class="breadcrumb">
+            <a href="{% url 'home' %}" class="breadcrumb__link">Home</a>
+            <span class="breadcrumb__sep">›</span>
+            <a href="{% url 'category_list' %}" class="breadcrumb__link">Categories</a>
+            <span class="breadcrumb__sep">›</span>
+            <a href="{% url 'category_detail' category.id %}" class="breadcrumb__link">{{ category.name }}</a>
+            <span class="breadcrumb__sep">›</span>
+            <span class="breadcrumb__current">Edit</span>
+        </nav>
+
+        <div class="form-card">
+            <div class="form-card__header">
+                <div class="form-card__header-icon">📂</div>
+                <div>
+                    <h1 class="form-card__title">Edit Category</h1>
+                    <p class="form-card__subtitle">Update the name of <strong>{{ category.name }}</strong>.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="form-body">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label" for="name">Category Name <span class="form-required">*</span></label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        class="form-input"
+                        value="{{ category.name }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary btn--lg">Save Changes</button>
+                    <a href="{% url 'category_detail' category.id %}" class="btn btn--ghost btn--lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

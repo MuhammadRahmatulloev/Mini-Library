@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reset Password — Mini Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-page">
+    <div class="auth-card">
+
+        <div class="auth-card__top">
+            <div class="auth-card__icon">🔐</div>
+            <h1 class="auth-card__title">Forgot Password?</h1>
+            <p class="auth-card__subtitle">
+                Enter the email address linked to your account.<br>
+                We'll send you a link to reset your password.
+            </p>
+        </div>
+
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
+
+            <div class="auth-form__group">
+                <label class="auth-form__label" for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="auth-form__input"
+                    placeholder="you@example.com"
+                    required
+                    autocomplete="email"
+                >
+            </div>
+
+            <button type="submit" class="btn btn--primary auth-form__submit">Send Reset Link</button>
+        </form>
+
+        <div class="auth-card__divider"><span>or</span></div>
+
+        <p class="auth-card__small" style="text-align:center;">
+            Remembered your password?
+            <a href="{% url 'login' %}" class="auth-card__link">Sign in</a>
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}

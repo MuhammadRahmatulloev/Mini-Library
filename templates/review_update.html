@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Review — Mini Library{% endblock %}
+
+{% block content %}
+
+<div class="form-page">
+    <div class="form-page__inner">
+
+        <nav class="breadcrumb">
+            <a href="{% url 'home' %}" class="breadcrumb__link">Home</a>
+            <span class="breadcrumb__sep">›</span>
+            <a href="{% url 'review_list' %}" class="breadcrumb__link">Reviews</a>
+            <span class="breadcrumb__sep">›</span>
+            <a href="{% url 'review_detail' review.id %}" class="breadcrumb__link">Review #{{ review.id }}</a>
+            <span class="breadcrumb__sep">›</span>
+            <span class="breadcrumb__current">Edit</span>
+        </nav>
+
+        <div class="form-card">
+            <div class="form-card__header">
+                <div class="form-card__header-icon">✏️</div>
+                <div>
+                    <h1 class="form-card__title">Edit Review</h1>
+                    <p class="form-card__subtitle">Update your review for <strong>{{ review.book.title }}</strong>.</p>
+                </div>
+            </div>
+
+            <form method="POST" class="form-body">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label" for="book">Book <span class="form-required">*</span></label>
+                    <select id="book" name="book" class="form-input" required>
+                        <option value="">— Select a book —</option>
+                        {% for book in books %}
+                        <option value="{{ book.id }}" {% if book.id == review.book.id %}selected{% endif %}>
+                            {{ book.title }} — {{ book.author.full_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="rating">Rating <span class="form-required">*</span></label>
+                    <select id="rating" name="rating" class="form-input" required>
+                        <option value="">— Select rating —</option>
+                        <option value="1" {% if review.rating == 1 %}selected{% endif %}>⭐ 1 — Poor</option>
+                        <option value="2" {% if review.rating == 2 %}selected{% endif %}>⭐⭐ 2 — Fair</option>
+                        <option value="3" {% if review.rating == 3 %}selected{% endif %}>⭐⭐⭐ 3 — Good</option>
+                        <option value="4" {% if review.rating == 4 %}selected{% endif %}>⭐⭐⭐⭐ 4 — Very Good</option>
+                        <option value="5" {% if review.rating == 5 %}selected{% endif %}>⭐⭐⭐⭐⭐ 5 — Excellent</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="text">Your Review <span class="form-required">*</span></label>
+                    <textarea
+                        id="text"
+                        name="text"
+                        class="form-input form-textarea"
+                        rows="6"
+                        required
+                    >{{ review.text }}</textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary btn--lg">Save Changes</button>
+                    <a href="{% url 'review_detail' review.id %}" class="btn btn--ghost btn--lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

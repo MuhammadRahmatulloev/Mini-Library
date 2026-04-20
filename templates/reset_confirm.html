@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Set New Password — Mini Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-page">
+    <div class="auth-card">
+
+        <div class="auth-card__top">
+            <div class="auth-card__icon">🔓</div>
+            <h1 class="auth-card__title">Set New Password</h1>
+            <p class="auth-card__subtitle">
+                Choose a strong new password for your account.
+            </p>
+        </div>
+
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
+
+            <div class="auth-form__group">
+                <label class="auth-form__label" for="new_password">New Password</label>
+                <input
+                    type="password"
+                    id="new_password"
+                    name="new_password"
+                    class="auth-form__input"
+                    placeholder="Create a strong password"
+                    required
+                    autocomplete="new-password"
+                >
+            </div>
+
+            <div class="auth-form__group">
+                <label class="auth-form__label" for="confirm_password">Confirm Password</label>
+                <input
+                    type="password"
+                    id="confirm_password"
+                    name="confirm_password"
+                    class="auth-form__input"
+                    placeholder="Repeat your new password"
+                    required
+                    autocomplete="new-password"
+                >
+            </div>
+
+            <button type="submit" class="btn btn--primary auth-form__submit">Reset Password</button>
+        </form>
+
+        <div style="margin-top: 20px; text-align: center;">
+            <a href="{% url 'login' %}" class="auth-card__link" style="font-size: 14px;">← Back to Login</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

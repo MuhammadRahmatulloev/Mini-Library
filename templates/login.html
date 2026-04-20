@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login — Mini Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-page">
+    <div class="auth-card">
+
+        <div class="auth-card__top">
+            <div class="auth-card__icon">🔑</div>
+            <h1 class="auth-card__title">Welcome back</h1>
+            <p class="auth-card__subtitle">Sign in to access your library account.</p>
+        </div>
+
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
+
+            <div class="auth-form__group">
+                <label class="auth-form__label" for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="auth-form__input"
+                    placeholder="you@example.com"
+                    required
+                    autocomplete="email"
+                >
+            </div>
+
+            <div class="auth-form__group">
+                <label class="auth-form__label" for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="auth-form__input"
+                    placeholder="Enter your password"
+                    required
+                    autocomplete="current-password"
+                >
+                <a href="{% url 'reset_request' %}" class="auth-form__forgot">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn--primary auth-form__submit">Sign In</button>
+        </form>
+
+        <div class="auth-card__divider"><span>or</span></div>
+
+        <p class="auth-card__small" style="text-align:center;">
+            Don't have an account?
+            <a href="{% url 'register' %}" class="auth-card__link">Register for free</a>
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}

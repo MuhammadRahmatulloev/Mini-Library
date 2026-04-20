@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home — Mini Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero__bg-pattern"></div>
+    <div class="hero__inner">
+        <p class="hero__eyebrow">Welcome to</p>
+        <h1 class="hero__title">Mini Library</h1>
+        <p class="hero__subtitle">
+            Discover thousands of books, explore authors,<br>
+            share your reviews and build your reading journey.
+        </p>
+        <div class="hero__actions">
+            <a href="{% url 'book_list' %}" class="btn btn--primary btn--lg hero-btn hero-btn--gold">Browse Books</a>
+            {% if not request.session.user_id %}
+            <a href="{% url 'register' %}" class="btn btn--ghost btn--lg hero-btn hero-btn--white">Join Free</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="hero__decoration">
+        <div class="hero__book hero__book--1">📖</div>
+        <div class="hero__book hero__book--2">📚</div>
+        <div class="hero__book hero__book--3">🔖</div>
+    </div>
+</section>
+
+<section class="quickstats">
+    <div class="quickstats__inner">
+        <div class="quickstats__item">
+            <span class="quickstats__num">{{ books|length }}</span>
+            <span class="quickstats__label">Books</span>
+        </div>
+        <div class="quickstats__divider"></div>
+        <div class="quickstats__item">
+            <span class="quickstats__num">∞</span>
+            <span class="quickstats__label">Knowledge</span>
+        </div>
+        <div class="quickstats__divider"></div>
+        <div class="quickstats__item">
+            <span class="quickstats__num">1</span>
+            <span class="quickstats__label">Library</span>
+        </div>
+    </div>
+</section>
+
+<section class="books-section">
+    <div class="books-section__inner">
+        <div class="section-header">
+            <h2 class="section-header__title">Latest Books</h2>
+            <a href="{% url 'book_list' %}" class="section-header__link">View all →</a>
+        </div>
+
+        {% if books %}
+        <div class="book-grid">
+            {% for book in books %}
+            <article class="book-card">
+                <a href="{% url 'book_detail' book.id %}" class="book-card__img-wrap">
+                    {% if book.cover_image %}
+                        <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="book-card__img">
+                    {% else %}
+                        <div class="book-card__no-img">
+                            <span>📖</span>
+                        </div>
+                    {% endif %}
+                    <div class="book-card__overlay">
+                        <span class="book-card__view">View Details</span>
+                    </div>
+                </a>
+                <div class="book-card__body">
+                    <span class="book-card__category">{{ book.category.name }}</span>
+                    <h3 class="book-card__title">
+                        <a href="{% url 'book_detail' book.id %}">{{ book.title }}</a>
+                    </h3>
+                    <p class="book-card__author">by {{ book.author.full_name }}</p>
+                    <div class="book-card__footer">
+                        <span class="book-card__price">${{ book.price }}</span>
+                        <a href="{% url 'book_detail' book.id %}" class="book-card__btn">Read more</a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state__icon">📭</div>
+            <h3 class="empty-state__title">No books yet</h3>
+            <p class="empty-state__text">Be the first to add a book!</p>
+            {% if request.session.user_id %}
+            <a href="{% url 'book_create' %}" class="btn btn--primary">Add Book</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% if not request.session.user_id %}
+<section class="cta">
+    <div class="cta__inner">
+        <h2 class="cta__title">Ready to start reading?</h2>
+        <p class="cta__text">Create an account and join our growing community of book lovers.</p>
+        <a href="{% url 'register' %}" class="btn btn--white btn--lg">Create Account</a>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

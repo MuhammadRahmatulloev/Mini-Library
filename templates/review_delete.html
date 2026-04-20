@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete Review — Mini Library{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+{% endblock %}
+{% block content %}
+
+<div class="confirm-page">
+    <div class="confirm-card confirm-card--danger">
+
+        <div class="confirm-card__icon">🗑</div>
+        <h1 class="confirm-card__title">Delete Review</h1>
+        <p class="confirm-card__text">
+            Are you sure you want to delete your review for
+            <strong>{{ review.book.title }}</strong>?
+        </p>
+        <div class="confirm-card__warning">
+            ⚠️ This action cannot be undone.
+        </div>
+
+        <div class="confirm-preview">
+            <div class="confirm-preview__avatar" style="border-radius: var(--radius-sm); font-size: 1.5rem;">
+                💬
+            </div>
+            <div class="confirm-preview__info">
+                <span class="confirm-preview__name">{{ review.book.title }}</span>
+                <span class="confirm-preview__sub">
+                    Rating: {{ review.rating }}/5 · {{ review.text|truncatechars:60 }}
+                </span>
+            </div>
+        </div>
+
+        <form method="POST" class="confirm-card__form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--danger btn--lg">Yes, Delete Review</button>
+            <a href="{% url 'review_detail' review.id %}" class="btn btn--ghost btn--lg">Cancel</a>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

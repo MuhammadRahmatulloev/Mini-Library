@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Review — {{ review.book.title }} — Mini Library{% endblock %}
+
+{% block content %}
+
+<div class="detail-page">
+    <div class="detail-page__inner">
+
+        <nav class="breadcrumb">
+            <a href="{% url 'home' %}" class="breadcrumb__link">Home</a>
+            <span class="breadcrumb__sep">›</span>
+            <a href="{% url 'review_list' %}" class="breadcrumb__link">Reviews</a>
+            <span class="breadcrumb__sep">›</span>
+            <span class="breadcrumb__current">Review #{{ review.id }}</span>
+        </nav>
+
+        <div class="review-detail-card">
+
+            <div class="review-detail-card__book">
+                <span class="review-detail-card__book-label">Book</span>
+                <a href="{% url 'book_detail' review.book.id %}" class="review-detail-card__book-title">
+                    📖 {{ review.book.title }}
+                </a>
+            </div>
+
+            <div class="review-detail-card__meta">
+                <div class="review-detail-card__user">
+                    <div class="review-detail-card__avatar">
+                        {{ review.user.username|first|upper }}
+                    </div>
+                    <div>
+                        <span class="review-detail-card__username">{{ review.user.username }}</span>
+                        <span class="review-detail-card__date">{{ review.created_at|date:"F d, Y" }}</span>
+                    </div>
+                </div>
+                <div class="review-detail-card__rating">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}
+                            <span class="review-card__star review-card__star--filled" style="font-size: 1.3rem;">★</span>
+                        {% else %}
+                            <span class="review-card__star" style="font-size: 1.3rem;">★</span>
+                        {% endif %}
+                    {% endfor %}
+                    <span class="review-detail-card__rating-num">{{ review.rating }} / 5</span>
+                </div>
+            </div>
+
+            <div class="review-detail-card__text">
+                {{ review.text }}
+            </div>
+
+            {% if request.session.user_id %}
+            <div class="review-detail-card__actions">
+                <a href="{% url 'review_update' review.id %}" class="btn btn--outline">✏️ Edit Review</a>
+                <a href="{% url 'review_delete' review.id %}" class="btn btn--danger">🗑 Delete Review</a>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <div class="detail-page__back">
+            <a href="{% url 'review_list' %}" class="btn btn--ghost">← Back to Reviews</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

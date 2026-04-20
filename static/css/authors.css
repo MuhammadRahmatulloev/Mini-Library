@@ -1,0 +1,142 @@
+/* ============================================================
+   AUTHORS.CSS — Author List & Detail
+   ============================================================ */
+
+/* --- AUTHOR GRID --- */
+.author-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--gap);
+}
+
+/* Author card */
+.author-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 28px 24px;
+    display: flex;
+    gap: 20px;
+    box-shadow: var(--shadow-sm);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.author-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+
+.author-card__avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-primary), #4a7a68);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(45,74,62,.25);
+}
+.author-card__body { flex: 1; min-width: 0; }
+.author-card__name {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 8px;
+}
+.author-card__name a:hover { color: var(--color-primary); }
+.author-card__bio {
+    font-size: 14px;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+.author-card__footer { display: flex; align-items: center; gap: 12px; }
+
+/* --- AUTHOR PROFILE (detail page) --- */
+.author-profile {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    display: flex;
+    gap: 36px;
+    align-items: flex-start;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 48px;
+}
+
+.author-profile__avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-primary), #4a7a68);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 8px 24px rgba(45,74,62,.3);
+}
+
+.author-profile__info { flex: 1; }
+.author-profile__name {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 700;
+    margin-bottom: 12px;
+    line-height: 1.1;
+}
+.author-profile__meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.author-profile__badge {
+    display: inline-block;
+    padding: 4px 14px;
+    background: rgba(45,74,62,.1);
+    color: var(--color-primary);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+.author-profile__books-count {
+    font-size: 14px;
+    color: var(--color-text-muted);
+    font-weight: 500;
+}
+.author-profile__bio {
+    font-size: 16px;
+    color: var(--color-text);
+    line-height: 1.75;
+    margin-bottom: 28px;
+    max-width: 680px;
+}
+.author-profile__actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 640px) {
+    .author-profile {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 28px 20px;
+    }
+    .author-profile__meta { justify-content: center; }
+    .author-profile__actions { justify-content: center; }
+    .author-card { flex-direction: column; align-items: flex-start; }
+    .author-grid { grid-template-columns: 1fr; }
+}
