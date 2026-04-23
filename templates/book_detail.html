@@ -2,7 +2,9 @@
 {% load static %}
 
 {% block title %}{{ book.title }} — Mini Library{% endblock %}
-
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/books.css' %}">
+{% endblock %}
 {% block content %}
 
 <div class="detail-page">

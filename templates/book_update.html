@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load crispy_forms_tags %}
 
 {% block title %}Edit {{ book.title }} — Mini Library{% endblock %}
 {% block extra_css %}
@@ -31,100 +32,7 @@
 
             <form method="POST" enctype="multipart/form-data" class="form-body">
                 {% csrf_token %}
-
-                <div class="form-group">
-                    <label class="form-label" for="title">Title <span class="form-required">*</span></label>
-                    <input
-                        type="text"
-                        id="title"
-                        name="title"
-                        class="form-input"
-                        value="{{ book.title }}"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="description">Description <span class="form-required">*</span></label>
-                    <textarea
-                        id="description"
-                        name="description"
-                        class="form-input form-textarea"
-                        rows="5"
-                        required
-                    >{{ book.description }}</textarea>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label" for="price">Price ($) <span class="form-required">*</span></label>
-                        <input
-                            type="number"
-                            id="price"
-                            name="price"
-                            class="form-input"
-                            value="{{ book.price }}"
-                            step="0.01"
-                            min="0"
-                            required
-                        >
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="author">Author <span class="form-required">*</span></label>
-                        <select id="author" name="author" class="form-input" required>
-                            <option value="">— Select an author —</option>
-                            {% for author in authors %}
-                            <option value="{{ author.id }}" {% if author.id == book.author.id %}selected{% endif %}>
-                                {{ author.full_name }}
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="category">Category <span class="form-required">*</span></label>
-                    <select id="category" name="category" class="form-input" required>
-                        <option value="">— Select a category —</option>
-                        {% for category in categories %}
-                        <option value="{{ category.id }}" {% if category.id == book.category.id %}selected{% endif %}>
-                            {{ category.name }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Current Cover</label>
-                    {% if book.cover_image %}
-                    <div class="book-current-cover">
-                        <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="book-current-cover__img">
-                        <span class="book-current-cover__name">{{ book.cover_image.name }}</span>
-                    </div>
-                    {% else %}
-                    <p class="form-hint">No cover image uploaded.</p>
-                    {% endif %}
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="cover_image">New Cover Image</label>
-                    <div class="form-file-wrap">
-                        <input
-                            type="file"
-                            id="cover_image"
-                            name="cover_image"
-                            class="form-file"
-                            accept="image/*"
-                        >
-                        <label for="cover_image" class="form-file-label">
-                            <span class="form-file-icon">🖼️</span>
-                            <span class="form-file-text">Choose new cover image...</span>
-                        </label>
-                    </div>
-                    <span class="form-hint">Leave empty to keep the current cover image.</span>
-                </div>
-
+                {{ form|crispy }}
                 <div class="form-actions">
                     <button type="submit" class="btn btn--primary btn--lg">Save Changes</button>
                     <a href="{% url 'book_detail' book.id %}" class="btn btn--ghost btn--lg">Cancel</a>

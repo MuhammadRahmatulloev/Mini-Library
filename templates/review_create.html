@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load crispy_forms_tags %}
 
 {% block title %}Write Review — Mini Library{% endblock %}
 
@@ -31,41 +32,7 @@
 
             <form method="POST" class="form-body">
                 {% csrf_token %}
-
-                <div class="form-group">
-                    <label class="form-label" for="book">Book <span class="form-required">*</span></label>
-                    <select id="book" name="book" class="form-input" required>
-                        <option value="">— Select a book —</option>
-                        {% for book in books %}
-                        <option value="{{ book.id }}">{{ book.title }} — {{ book.author.full_name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="rating">Rating <span class="form-required">*</span></label>
-                    <select id="rating" name="rating" class="form-input" required>
-                        <option value="">— Select rating —</option>
-                        <option value="1">⭐ 1 — Poor</option>
-                        <option value="2">⭐⭐ 2 — Fair</option>
-                        <option value="3">⭐⭐⭐ 3 — Good</option>
-                        <option value="4">⭐⭐⭐⭐ 4 — Very Good</option>
-                        <option value="5">⭐⭐⭐⭐⭐ 5 — Excellent</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="text">Your Review <span class="form-required">*</span></label>
-                    <textarea
-                        id="text"
-                        name="text"
-                        class="form-input form-textarea"
-                        placeholder="Write your thoughts about this book..."
-                        rows="6"
-                        required
-                    ></textarea>
-                </div>
-
+                {{ form|crispy }}
                 <div class="form-actions">
                     <button type="submit" class="btn btn--primary btn--lg">Submit Review</button>
                     <a href="{% url 'review_list' %}" class="btn btn--ghost btn--lg">Cancel</a>

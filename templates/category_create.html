@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load crispy_forms_tags %}
 
 {% block title %}Add Category — Mini Library{% endblock %}
 {% block extra_css %}
@@ -29,19 +30,7 @@
 
             <form method="POST" class="form-body">
                 {% csrf_token %}
-
-                <div class="form-group">
-                    <label class="form-label" for="name">Category Name <span class="form-required">*</span></label>
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        class="form-input"
-                        placeholder="e.g. Science Fiction"
-                        required
-                    >
-                </div>
-
+                {{ form|crispy }}
                 <div class="form-actions">
                     <button type="submit" class="btn btn--primary btn--lg">Create Category</button>
                     <a href="{% url 'category_list' %}" class="btn btn--ghost btn--lg">Cancel</a>

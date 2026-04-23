@@ -2,7 +2,9 @@
 {% load static %}
 
 {% block title %}Review — {{ review.book.title }} — Mini Library{% endblock %}
-
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+{% endblock %}
 {% block content %}
 
 <div class="detail-page">

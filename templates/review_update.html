@@ -1,8 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load crispy_forms_tags %}
 
 {% block title %}Edit Review — Mini Library{% endblock %}
-
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+{% endblock %}
 {% block content %}
 
 <div class="form-page">
@@ -29,42 +32,7 @@
 
             <form method="POST" class="form-body">
                 {% csrf_token %}
-
-                <div class="form-group">
-                    <label class="form-label" for="book">Book <span class="form-required">*</span></label>
-                    <select id="book" name="book" class="form-input" required>
-                        <option value="">— Select a book —</option>
-                        {% for book in books %}
-                        <option value="{{ book.id }}" {% if book.id == review.book.id %}selected{% endif %}>
-                            {{ book.title }} — {{ book.author.full_name }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="rating">Rating <span class="form-required">*</span></label>
-                    <select id="rating" name="rating" class="form-input" required>
-                        <option value="">— Select rating —</option>
-                        <option value="1" {% if review.rating == 1 %}selected{% endif %}>⭐ 1 — Poor</option>
-                        <option value="2" {% if review.rating == 2 %}selected{% endif %}>⭐⭐ 2 — Fair</option>
-                        <option value="3" {% if review.rating == 3 %}selected{% endif %}>⭐⭐⭐ 3 — Good</option>
-                        <option value="4" {% if review.rating == 4 %}selected{% endif %}>⭐⭐⭐⭐ 4 — Very Good</option>
-                        <option value="5" {% if review.rating == 5 %}selected{% endif %}>⭐⭐⭐⭐⭐ 5 — Excellent</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="text">Your Review <span class="form-required">*</span></label>
-                    <textarea
-                        id="text"
-                        name="text"
-                        class="form-input form-textarea"
-                        rows="6"
-                        required
-                    >{{ review.text }}</textarea>
-                </div>
-
+                {{ form|crispy }}
                 <div class="form-actions">
                     <button type="submit" class="btn btn--primary btn--lg">Save Changes</button>
                     <a href="{% url 'review_detail' review.id %}" class="btn btn--ghost btn--lg">Cancel</a>

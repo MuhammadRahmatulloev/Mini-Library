@@ -6,6 +6,7 @@ from django.contrib import messages
 from .filter import *
 from .models import UserModel, Category, Author, Book, Review
 from django.db.models import Avg, Count, Sum
+from .forms import CategoryForm, AuthorForm, BookForm, ReviewForm
 
 
 def home_view(request):
@@ -248,13 +249,13 @@ def category_create_view(request):
         messages.error(request, "You need to login first!")
         return redirect('login')
 
-    if request.method == 'POST':
-        name = request.POST.get('name')
-        Category.objects.create(name=name)
-        messages.success(request, f'Category "{name}" created successfully!')
+    form = CategoryForm(request.POST or None)
+    if form.is_valid():
+        category = form.save()
+        messages.success(request, f'Category "{category.name}" created successfully!')
         return redirect('category_list')
-    
-    return render(request, 'category_create.html')
+
+    return render(request, 'category_create.html', {'form': form})
 
 
 def category_update_view(request, pk):
@@ -264,16 +265,14 @@ def category_update_view(request, pk):
         return redirect('login')
 
     category = get_object_or_404(Category, id=pk)
+    form = CategoryForm(request.POST or None, instance=category)
 
-    if request.method == 'POST':
-        name = request.POST.get('name')
-
-        category.name = name
-        category.save()
-        messages.success(request, 'Category updated successfully!')  
+    if form.is_valid():
+        form.save()
+        messages.success(request, 'Category updated successfully!')
         return redirect('category_detail', pk=category.id)
-    
-    return render(request, 'category_update.html', {'category': category})
+
+    return render(request, 'category_update.html', {'form': form, 'category': category})
 
 
 def category_delete_view(request, pk):
@@ -312,14 +311,13 @@ def author_create_view(request):
         messages.error(request, "You need to login first!")
         return redirect('login')
 
-    if request.method == 'POST':
-        full_name = request.POST.get('full_name')
-        bio = request.POST.get('bio')
-        Author.objects.create(full_name=full_name, bio=bio)
-        messages.success(request, f'Author "{full_name}" created successfully!')  
+    form = AuthorForm(request.POST or None)
+    if form.is_valid():
+        author = form.save()
+        messages.success(request, f'Author "{author.full_name}" created successfully!')
         return redirect('author_list')
-    
-    return render(request, 'author_create.html')
+
+    return render(request, 'author_create.html', {'form': form})
 
 
 def author_update_view(request, pk):
@@ -329,18 +327,14 @@ def author_update_view(request, pk):
         return redirect('login')
 
     author = get_object_or_404(Author, id=pk)
+    form = AuthorForm(request.POST or None, instance=author)
 
-    if request.method == 'POST':
-        full_name = request.POST.get('full_name')
-        bio = request.POST.get('bio')
-
-        author.full_name = full_name
-        author.bio = bio
-        author.save()
-        messages.success(request, 'Author updated successfully!')  
+    if form.is_valid():
+        form.save()
+        messages.success(request, 'Author updated successfully!')
         return redirect('author_detail', pk=author.id)
-    
-    return render(request, 'author_update.html', {'author': author})
+
+    return render(request, 'author_update.html', {'form': form, 'author': author})
 
 
 def author_delete_view(request, pk):
@@ -383,20 +377,15 @@ def book_create_view(request):
         messages.error(request, "You need to login first!")
         return redirect('login')
 
-    if request.method == 'POST':
-        title = request.POST.get('title')
-        description = request.POST.get('description')
-        price = request.POST.get('price')
-        author_id = request.POST.get('author')
-        category_id = request.POST.get('category')
-        cover_image = request.FILES.get('cover_image')
-        Book.objects.create(title=title, description=description, price=price, author_id=author_id, category_id=category_id, created_by=user, cover_image=cover_image)
-        messages.success(request, f'Book "{title}" created successfully!')
+    form = BookForm(request.POST or None, request.FILES or None)
+    if form.is_valid():
+        book = form.save(commit=False)
+        book.created_by = user
+        book.save()
+        messages.success(request, f'Book "{book.title}" created successfully!')
         return redirect('book_list')
-    
-    categories = Category.objects.all()
-    authors = Author.objects.all()
-    return render(request, 'book_create.html', {'categories': categories, 'authors': authors})
+
+    return render(request, 'book_create.html', {'form': form})
 
 
 def book_update_view(request, pk):
@@ -411,22 +400,13 @@ def book_update_view(request, pk):
         messages.error(request, "You can only edit your own books!")
         return redirect('book_list')
 
-    if request.method == 'POST':
-        book.title = request.POST.get('title')
-        book.description = request.POST.get('description')
-        book.price = request.POST.get('price')
-        book.author_id = request.POST.get('author')
-        book.category_id = request.POST.get('category')
-        cover_image = request.FILES.get('cover_image')
-        if cover_image:
-            book.cover_image = cover_image
-        book.save()
+    form = BookForm(request.POST or None, request.FILES or None, instance=book)
+    if form.is_valid():
+        form.save()
         messages.success(request, 'Book updated successfully!')
         return redirect('book_detail', pk=book.id)
 
-    categories = Category.objects.all()
-    authors = Author.objects.all()
-    return render(request, 'book_update.html', {'book': book, 'categories': categories, 'authors': authors})
+    return render(request, 'book_update.html', {'form': form, 'book': book})
 
 
 def book_delete_view(request, pk):
@@ -467,17 +447,16 @@ def review_create_view(request):
     if not user:
         messages.error(request, 'You need to login first!')
         return redirect('login')
-    
-    if request.method == 'POST':
-        book_id = request.POST.get('book')
-        text = request.POST.get('text')
-        rating = request.POST.get('rating')
-        Review.objects.create(book_id=book_id, user=user, text=text, rating=rating)
+
+    form = ReviewForm(request.POST or None)
+    if form.is_valid():
+        review = form.save(commit=False)
+        review.user = user
+        review.save()
         messages.success(request, 'Review added successfully!')
         return redirect('review_list')
 
-    books = Book.objects.all()
-    return render(request, 'review_create.html', {'books': books})
+    return render(request, 'review_create.html', {'form': form})
 
 
 def review_update_view(request, pk):
@@ -485,23 +464,20 @@ def review_update_view(request, pk):
     if not user:
         messages.error(request, 'You need to login first!')
         return redirect('login')
-    
+
     review = get_object_or_404(Review, id=pk)
 
     if review.user != user:
         messages.error(request, "You can only edit your own reviews!")
         return redirect('review_list')
 
-    if request.method == 'POST':
-        review.book_id = request.POST.get('book')
-        review.text = request.POST.get('text')
-        review.rating = request.POST.get('rating')
-        review.save()
-        messages.success(request, 'Review updated successfully!')  
+    form = ReviewForm(request.POST or None, instance=review)
+    if form.is_valid():
+        form.save()
+        messages.success(request, 'Review updated successfully!')
         return redirect('review_detail', pk=review.id)
-    
-    books = Book.objects.all()
-    return render(request, 'review_update.html', {'review': review, 'books': books})
+
+    return render(request, 'review_update.html', {'form': form, 'review': review})
 
 
 def review_delete_view(request, pk):
@@ -509,7 +485,7 @@ def review_delete_view(request, pk):
     if not user:
         messages.error(request, 'You need to login first!')
         return redirect('login')
-    
+        
     review = get_object_or_404(Review, id=pk)
 
     if review.user != user:

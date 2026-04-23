@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load crispy_forms_tags %}
 
 {% block title %}Edit {{ author.full_name }} — Mini Library{% endblock %}
 
@@ -33,32 +34,10 @@
                 </div>
             </div>
 
+
             <form method="POST" class="form-body">
                 {% csrf_token %}
-
-                <div class="form-group">
-                    <label class="form-label" for="full_name">Full Name <span class="form-required">*</span></label>
-                    <input
-                        type="text"
-                        id="full_name"
-                        name="full_name"
-                        class="form-input"
-                        value="{{ author.full_name }}"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="bio">Biography <span class="form-required">*</span></label>
-                    <textarea
-                        id="bio"
-                        name="bio"
-                        class="form-input form-textarea"
-                        rows="6"
-                        required
-                    >{{ author.bio }}</textarea>
-                </div>
-
+                {{ form|crispy }}
                 <div class="form-actions">
                     <button type="submit" class="btn btn--primary btn--lg">Save Changes</button>
                     <a href="{% url 'author_detail' author.id %}" class="btn btn--ghost btn--lg">Cancel</a>

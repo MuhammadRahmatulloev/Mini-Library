@@ -2,7 +2,9 @@
 {% load static %}
 
 {% block title %}{{ category.name }} — Mini Library{% endblock %}
-
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/confirm.css' %}">
+{% endblock %}
 {% block content %}
 
 <div class="detail-page">
