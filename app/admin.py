@@ -9,9 +9,10 @@ admin.site.unregister(Group)
 
 @admin.register(UserModel)
 class UserModelAdmin(admin.ModelAdmin):
-    list_display = ('id', 'username', 'email', 'is_active')
+    list_display = ('id', 'username', 'email', 'is_active', 'is_admin')
     search_fields = ('username', 'email')
-    list_filter = ('is_active',)
+    list_filter = ('is_active', 'is_admin')
+    list_editable = ('is_admin',)
 
 
 @admin.register(Category)
@@ -28,7 +29,7 @@ class AuthorAdmin(admin.ModelAdmin):
 
 @admin.register(Book)
 class BookAdmin(admin.ModelAdmin):
-    list_display = ('id', 'title', 'price', 'author', 'category', 'created_at')
+    list_display = ('id', 'title', 'price', 'author', 'category', 'created_at', 'created_by')
     list_filter = ('category', 'author')
     search_fields = ('title',)
 

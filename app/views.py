@@ -1,55 +1,16 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.db import models
-from django.core.mail import send_mail
-import uuid
+from django.views.generic import (
+    ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView, View)
+from django.urls import reverse_lazy
 from django.contrib import messages
-from .filter import *
+from django.core.mail import send_mail
+from django.db.models import Avg, Count
+import uuid
+import random
 from .models import UserModel, Category, Author, Book, Review
-from django.db.models import Avg, Count, Sum
+from .filter import CategoryFilter, AuthorFilter, BookFilter, ReviewFilter
 from .forms import CategoryForm, AuthorForm, BookForm, ReviewForm
-
-
-def home_view(request):
-    books = Book.objects.select_related('author', 'category')
-    return render(request, 'home.html', {'books': books})
-
-
-def statistics_view(request):
-    total_books = Book.objects.count()
-
-    avg_price = Book.objects.aggregate(Avg('price'))['price__avg']
-    
-    books_with_avg_rating = Book.objects.annotate(
-        avg_rating=Avg('review__rating'),
-        review_count=Count('review'))
-
-    authors_with_book_count = Author.objects.annotate(
-        book_count=Count('book')
-    ).order_by('-book_count')
-    
-    context = {
-        'total_books': total_books,
-        'avg_price': avg_price,
-        'books_with_avg_rating': books_with_avg_rating,
-        'authors_with_book_count': authors_with_book_count,
-    }
-    return render(request, 'statistics.html', context)
-
-
-def profile_view(request):
-    user = get_current_user(request)
-    if not user:
-        messages.error(request, 'Please login first!')
-        return redirect('login')
-    
-    user_books = Book.objects.filter(created_by=user)
-    user_reviews = Review.objects.filter(user=user).select_related('book')
-    
-    return render(request, 'profile.html', {
-        'user': user,
-        'user_books': user_books,
-        'user_reviews': user_reviews,
-    })
+from .permissions import SessionLoginRequiredMixin, OwnerOrAdminRequiredMixin
 
 
 def get_current_user(request):
@@ -59,74 +20,146 @@ def get_current_user(request):
     return UserModel.objects.filter(id=user_id).first()
 
 
+def generate_otp():
+    return str(random.randint(100000, 999999))
+
+
+def send_otp_email(email, otp, subject='Mini Library — Verification Code', username=''):
+    send_mail(
+        subject=subject,
+        message=(
+            f'Hello{" " + username if username else ""}!\n\n'
+            f'Your verification code is:\n\n'
+            f'        {otp}\n\n'
+            f'Enter this 6-digit code on the verification page.\n'
+            f'The code is valid for one use only.\n\n'
+            f'— Mini Library Team'
+        ),
+        from_email=None,
+        recipient_list=[email],
+        fail_silently=False,
+    )
+
+
+class HomeView(ListView):
+    model = Book
+    template_name = 'home.html'
+    context_object_name = 'books'
+
+    def get_queryset(self):
+        return Book.objects.select_related('author', 'category')
+
+
+class StatisticsView(TemplateView):
+    template_name = 'statistics.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['total_books'] = Book.objects.count()
+        context['avg_price'] = Book.objects.aggregate(Avg('price'))['price__avg']
+        context['books_with_avg_rating'] = Book.objects.annotate(
+            avg_rating=Avg('review__rating'),
+            review_count=Count('review')
+        )
+        context['authors_with_book_count'] = Author.objects.annotate(
+            book_count=Count('book')
+        ).order_by('-book_count')
+        return context
+
+
+class ProfileView(View):
+    def get(self, request):
+        user = get_current_user(request)
+        if not user:
+            messages.error(request, 'Please login first!')
+            return redirect('login')
+        return render(request, 'profile.html', {
+            'user': user,
+            'user_books': Book.objects.filter(created_by=user),
+            'user_reviews': Review.objects.filter(user=user).select_related('book'),
+        })
+
+
 def register_view(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        confirm_password = request.POST.get('confirm_password')
+        username = request.POST.get('username', '').strip()
+        email    = request.POST.get('email', '').strip()
+        password = request.POST.get('password', '')
+        confirm  = request.POST.get('confirm_password', '')
 
-        if not username or not email or not password or not confirm_password:
-            messages.error(request, 'Fill the fields!')
+        if not all([username, email, password, confirm]):
+            messages.error(request, 'Please fill in all fields!')
             return render(request, 'register.html')
 
-        if password != confirm_password:
-            messages.error(request, 'Passwords dont match!')
+        if password != confirm:
+            messages.error(request, 'Passwords do not match!')
             return render(request, 'register.html')
-        
+
         if UserModel.objects.filter(username=username).exists():
-            messages.error(request, 'This username is already exists!')
+            messages.error(request, 'This username is already taken!')
             return render(request, 'register.html')
-        
+
         if UserModel.objects.filter(email=email).exists():
-            messages.error(request, 'This email is already exists!')
+            messages.error(request, 'This email is already registered!')
             return render(request, 'register.html')
-        
+
         user = UserModel(username=username, email=email)
         user.set_password(password)
+        otp = generate_otp()
+        user.otp_code = otp
         user.save()
 
-        link = f'http://127.0.0.1:8000/verify/{user.email_token}/'
+        request.session['pending_user_id'] = user.id
 
-        send_mail(
-            'Verify your email',
-            f'Click to verify: {link}',
-            None,
-            [email]
-        )
+        try:
+            send_otp_email(
+                email=email,
+                otp=otp,
+                subject='Mini Library — Email Verification Code',
+                username=username,
+            )
+        except Exception:
+            messages.warning(request, f'Email could not be sent. Your OTP code: {otp}')
 
-        return render(request, 'check_email.html', {'verify_link': link})
-    
+        return redirect('verify_otp')
     return render(request, 'register.html')
 
 
-def verify_email_view(request, token):
-        user = UserModel.objects.filter(email_token=token).first()
-
-        if user:
-            user.is_active = True
-            user.save()
-            messages.success(request, 'Email successfully verified! Now go and login.')
-            return redirect('login')
-        
-        messages.error(request, 'Invalid token! Register again.')
+def verify_otp_view(request):
+    pending_id = request.session.get('pending_user_id')
+    if not pending_id:
+        messages.error(request, 'No pending verification. Please register first.')
         return redirect('register')
+
+    user = UserModel.objects.filter(id=pending_id).first()
+    if not user:
+        messages.error(request, 'User not found. Please register again.')
+        return redirect('register')
+
+    if request.method == 'POST':
+        entered = request.POST.get('otp_code', '').strip()
+        if entered == user.otp_code:
+            user.is_active = True
+            user.otp_code = None
+            user.save()
+            del request.session['pending_user_id']
+            messages.success(request, 'Email verified! You can now log in.')
+            return redirect('login')
+        else:
+            messages.error(request, 'Invalid code. Please try again.')
+
+    return render(request, 'verify_otp.html', {'email': user.email})
 
 
 def login_email_view(request):
     if request.method != 'POST':
         return render(request, 'login.html')
 
-    email = request.POST.get('email')
-    password = request.POST.get('password')
+    email    = request.POST.get('email', '').strip()
+    password = request.POST.get('password', '')
+    user     = UserModel.objects.filter(email=email).first()
 
-    user = UserModel.objects.filter(email=email).first()
-
-    if not user:
-        messages.error(request, 'Invalid email or password!')
-        return render(request, 'login.html')
-
-    if not user.check_password(password):
+    if not user or not user.check_password(password):
         messages.error(request, 'Invalid email or password!')
         return render(request, 'login.html')
 
@@ -135,90 +168,8 @@ def login_email_view(request):
         return render(request, 'login.html')
 
     request.session['user_id'] = user.id
-    messages.success(request, 'You have successfully logged in!')
+    messages.success(request, f'Welcome back, {user.username}!')
     return redirect('home')
-
-
-def reset_request_view(request):
-    if request.method == 'POST':
-        email = request.POST.get('email')
-        user = UserModel.objects.filter(email=email).first()
-
-        link = '#'
-        
-        if user:
-            user.reset_token = uuid.uuid4()
-            user.save()
-        
-            link = f'http://127.0.0.1:8000/reset/{user.reset_token}/'
-        
-            send_mail(
-                'Reset password',
-                f'Reset here: {link}',
-                None,
-                [email]
-            )
-        
-        messages.success(request, 'If this email exists — a letter has been sent!')
-        
-        return render(request, 'check_email.html', {'verify_link': link})
-    
-    return render(request, 'reset_request.html')
-
-
-def reset_confirm_view(request, token):
-    user = UserModel.objects.filter(reset_token=token).first()
-
-    if not user:
-        messages.error(request, 'Invalid link!')
-        return redirect('register')
-    
-    if request.method == 'POST':
-        new_password = request.POST.get('new_password')
-        confirm_password = request.POST.get('confirm_password')
-
-        if new_password != confirm_password:
-            messages.error(request, 'Passwords dont match!')
-            return render(request, 'reset_confirm.html')
-        
-        user.set_password(new_password)
-        user.reset_token = None
-        user.save()
-        
-        messages.success(request, 'Password successfully changed!')
-        return redirect('login')
-    
-    return render(request, 'reset_confirm.html')
-
-
-def change_password_view(request):
-    user_id = request.session.get('user_id')
-
-    if not user_id:
-        return redirect('login')
-    
-    user = UserModel.objects.get(id=user_id)
-
-    if request.method == 'POST':
-        old = request.POST.get('old')
-        new = request.POST.get('new')
-        confirm = request.POST.get('confirm')
-
-        if not user.check_password(old):
-            messages.error(request, 'Old password is incorrect!')
-            return render(request, 'change_password.html')
-        
-        if new != confirm:
-            messages.error(request, 'Passwords dont match!')
-            return render(request, 'change_password.html')
-        
-        user.set_password(new)
-        user.save()
-
-        messages.success(request, 'Password successfully updated!')
-        return redirect('login')
-    
-    return render(request, 'change_password.html')
 
 
 def logout_view(request):
@@ -230,271 +181,363 @@ def logout_page_view(request):
     return render(request, 'logout.html')
 
 
-def category_list_view(request):
-    category_filter = CategoryFilter(request.GET, queryset=Category.objects.all().order_by('name'))
-    return render(request, 'category_list.html', {
-        'categories': category_filter.qs,
-        'filter': category_filter,
-    })
-
-
-def category_detail_view(request, pk):
-    category = get_object_or_404(Category, id=pk)
-    return render(request, 'category_detail.html', {'category': category})
-
-
-def category_create_view(request):
-    user = get_current_user(request)
-    if not user:
-        messages.error(request, "You need to login first!")
-        return redirect('login')
-
-    form = CategoryForm(request.POST or None)
-    if form.is_valid():
-        category = form.save()
-        messages.success(request, f'Category "{category.name}" created successfully!')
-        return redirect('category_list')
-
-    return render(request, 'category_create.html', {'form': form})
-
-
-def category_update_view(request, pk):
-    user = get_current_user(request)
-    if not user:
-        messages.error(request, "You need to login first!")
-        return redirect('login')
-
-    category = get_object_or_404(Category, id=pk)
-    form = CategoryForm(request.POST or None, instance=category)
-
-    if form.is_valid():
-        form.save()
-        messages.success(request, 'Category updated successfully!')
-        return redirect('category_detail', pk=category.id)
-
-    return render(request, 'category_update.html', {'form': form, 'category': category})
-
-
-def category_delete_view(request, pk):
-    user = get_current_user(request)
-    if not user:
-        messages.error(request, "You need to login first!")
-        return redirect('login')
-
-    category = get_object_or_404(Category, id=pk)
-    
+def reset_request_view(request):
     if request.method == 'POST':
-        category.delete()
-        messages.success(request, f'Category deleted successfully!')  
-        return redirect('category_list')
-    
-    return render(request, 'category_delete.html', {'category': category})
+        email = request.POST.get('email', '').strip()
+        user  = UserModel.objects.filter(email=email).first()
+
+        if user:
+            otp = generate_otp()
+            user.otp_code = otp
+            user.save()
+            request.session['reset_email'] = email
+
+            try:
+                send_otp_email(
+                    email=email,
+                    otp=otp,
+                    subject='Mini Library — Password Reset Code',
+                    username=user.username,
+                )
+            except Exception:
+                messages.warning(request, f'Email not sent. Your reset code: {otp}')
+
+        messages.success(request, 'If this email exists — a reset code has been sent!')
+        return redirect('reset_verify_otp')
+
+    return render(request, 'reset_request.html')
 
 
-def author_list_view(request):    
-    author_filter = AuthorFilter(request.GET, Author.objects.all().order_by('full_name'))
+def reset_verify_otp_view(request):
+    email = request.session.get('reset_email')
+    if not email:
+        messages.error(request, 'Session expired. Please request a reset again.')
+        return redirect('reset_request')
 
-    return render(request, 'author_list.html', {
-        'authors': author_filter.qs,
-        'filter': author_filter,
-    })
-
-
-def author_detail(request, pk):
-    author = get_object_or_404(Author, id=pk)
-    return render(request, 'author_detail.html', {'author': author})
-
-
-def author_create_view(request):
-    user = get_current_user(request)
+    user = UserModel.objects.filter(email=email).first()
     if not user:
-        messages.error(request, "You need to login first!")
-        return redirect('login')
-
-    form = AuthorForm(request.POST or None)
-    if form.is_valid():
-        author = form.save()
-        messages.success(request, f'Author "{author.full_name}" created successfully!')
-        return redirect('author_list')
-
-    return render(request, 'author_create.html', {'form': form})
-
-
-def author_update_view(request, pk):
-    user = get_current_user(request)
-    if not user:
-        messages.error(request, "You need to login first!")
-        return redirect('login')
-
-    author = get_object_or_404(Author, id=pk)
-    form = AuthorForm(request.POST or None, instance=author)
-
-    if form.is_valid():
-        form.save()
-        messages.success(request, 'Author updated successfully!')
-        return redirect('author_detail', pk=author.id)
-
-    return render(request, 'author_update.html', {'form': form, 'author': author})
-
-
-def author_delete_view(request, pk):
-    user = get_current_user(request)
-    if not user:
-        messages.error(request, "You need to login first!")
-        return redirect('login')
-
-    author = get_object_or_404(Author, id=pk)
+        messages.error(request, 'User not found.')
+        return redirect('reset_request')
 
     if request.method == 'POST':
-        author.delete()
-        messages.success(request, f'Author deleted successfully!')  
-        return redirect('author_list')
-    
-    return render(request, 'author_delete.html', {'author': author})
+        entered = request.POST.get('otp_code', '').strip()
+        if entered == user.otp_code:
+            user.otp_code = None
+            user.save()
+            request.session['reset_verified_id'] = user.id
+            del request.session['reset_email']
+            return redirect('reset_new_password')
+        else:
+            messages.error(request, 'Invalid code. Please try again.')
+
+    return render(request, 'reset_verify_otp.html', {'email': email})
 
 
-def book_list_view(request):    
-    queryset = Book.objects.select_related('category', 'author', 'created_by')
+def reset_new_password_view(request):
+    verified_id = request.session.get('reset_verified_id')
+    if not verified_id:
+        messages.error(request, 'Session expired. Please request a reset again.')
+        return redirect('reset_request')
 
-    if request.GET.get('exclude_expensive'):
-        queryset = queryset.exclude(price__gte=1000)
-    book_filter = BookFilter(request.GET, queryset=queryset)
-
-    return render(request, 'book_list.html', {
-        'books': book_filter.qs,
-        'filter': book_filter,
-    })
-
-
-def book_detail_view(request, pk):
-    book = get_object_or_404(Book.objects.select_related('category', 'author', 'created_by').prefetch_related('review_set'), id=pk)
-    return render(request, 'book_detail.html', {'book': book})
-
-
-def book_create_view(request):
-    user = get_current_user(request)
+    user = UserModel.objects.filter(id=verified_id).first()
     if not user:
-        messages.error(request, "You need to login first!")
-        return redirect('login')
-
-    form = BookForm(request.POST or None, request.FILES or None)
-    if form.is_valid():
-        book = form.save(commit=False)
-        book.created_by = user
-        book.save()
-        messages.success(request, f'Book "{book.title}" created successfully!')
-        return redirect('book_list')
-
-    return render(request, 'book_create.html', {'form': form})
-
-
-def book_update_view(request, pk):
-    user = get_current_user(request)
-    if not user:
-        messages.error(request, "You need to login first!")
-        return redirect('login')
-
-    book = get_object_or_404(Book, id=pk)
-
-    if book.created_by != user:
-        messages.error(request, "You can only edit your own books!")
-        return redirect('book_list')
-
-    form = BookForm(request.POST or None, request.FILES or None, instance=book)
-    if form.is_valid():
-        form.save()
-        messages.success(request, 'Book updated successfully!')
-        return redirect('book_detail', pk=book.id)
-
-    return render(request, 'book_update.html', {'form': form, 'book': book})
-
-
-def book_delete_view(request, pk):
-    user = get_current_user(request)
-    if not user:
-        messages.error(request, 'You need to login first!')
-        return redirect('login')
-    
-    book = get_object_or_404(Book, id=pk)
-
-    if book.created_by != user:
-        messages.error(request, "You can only delete your own books!")
-        return redirect('book_list')
+        return redirect('reset_request')
 
     if request.method == 'POST':
-        book.delete()
-        messages.success(request, f'Book deleted successfully!')
-        return redirect('book_list')
-    
-    return render(request, 'book_delete.html', {'book': book})
+        new_password = request.POST.get('new_password', '')
+        confirm      = request.POST.get('confirm_password', '')
 
+        if new_password != confirm:
+            messages.error(request, 'Passwords do not match!')
+            return render(request, 'reset_confirm.html')
 
-def review_list_view(request):
-    review_filter = ReviewFilter(request.GET, Review.objects.select_related('book', 'user'))
-    return render(request, 'review_list.html', {
-        'reviews': review_filter.qs,
-        'filter': review_filter,
-    })
-
-
-def review_detail_view(request, pk):
-    review = get_object_or_404(Review.objects.select_related('book', 'user'), id=pk)
-    return render(request, 'review_detail.html', {'review': review})
-
-
-def review_create_view(request):
-    user = get_current_user(request)
-    if not user:
-        messages.error(request, 'You need to login first!')
+        user.set_password(new_password)
+        user.save()
+        del request.session['reset_verified_id']
+        messages.success(request, 'Password changed successfully! Please log in.')
         return redirect('login')
 
-    form = ReviewForm(request.POST or None)
-    if form.is_valid():
-        review = form.save(commit=False)
-        review.user = user
-        review.save()
-        messages.success(request, 'Review added successfully!')
-        return redirect('review_list')
-
-    return render(request, 'review_create.html', {'form': form})
+    return render(request, 'reset_confirm.html')
 
 
-def review_update_view(request, pk):
-    user = get_current_user(request)
-    if not user:
-        messages.error(request, 'You need to login first!')
+def change_password_view(request):
+    user_id = request.session.get('user_id')
+    if not user_id:
         return redirect('login')
 
-    review = get_object_or_404(Review, id=pk)
-
-    if review.user != user:
-        messages.error(request, "You can only edit your own reviews!")
-        return redirect('review_list')
-
-    form = ReviewForm(request.POST or None, instance=review)
-    if form.is_valid():
-        form.save()
-        messages.success(request, 'Review updated successfully!')
-        return redirect('review_detail', pk=review.id)
-
-    return render(request, 'review_update.html', {'form': form, 'review': review})
-
-
-def review_delete_view(request, pk):
-    user = get_current_user(request)
-    if not user:
-        messages.error(request, 'You need to login first!')
-        return redirect('login')
-        
-    review = get_object_or_404(Review, id=pk)
-
-    if review.user != user:
-        messages.error(request, "You can only delete your own reviews!")
-        return redirect('review_list')
+    user = get_object_or_404(UserModel, id=user_id)
 
     if request.method == 'POST':
-        review.delete()
-        messages.success(request, 'Review deleted successfully!')
-        return redirect('review_list')
-    
-    return render(request, 'review_delete.html', {'review': review})
+        old     = request.POST.get('old', '')
+        new     = request.POST.get('new', '')
+        confirm = request.POST.get('confirm', '')
+
+        if not user.check_password(old):
+            messages.error(request, 'Old password is incorrect!')
+            return render(request, 'change_password.html')
+
+        if new != confirm:
+            messages.error(request, 'New passwords do not match!')
+            return render(request, 'change_password.html')
+
+        user.set_password(new)
+        user.save()
+        messages.success(request, 'Password updated successfully!')
+        return redirect('login')
+
+    return render(request, 'change_password.html')
+
+
+class CategoryListView(ListView):
+    model = Category
+    template_name = 'category_list.html'
+    context_object_name = 'categories'
+
+    def get_queryset(self):
+        self.filterset = CategoryFilter(
+            self.request.GET,
+            queryset=Category.objects.all().order_by('name')
+        )
+        return self.filterset.qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['filter'] = self.filterset
+        return context
+
+
+class CategoryDetailView(DetailView):
+    model = Category
+    template_name = 'category_detail.html'
+    context_object_name = 'category'
+
+
+class CategoryCreateView(SessionLoginRequiredMixin, CreateView):
+    model = Category
+    template_name = 'category_create.html'
+    form_class = CategoryForm
+    success_url = reverse_lazy('category_list')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Category created successfully!')
+        return super().form_valid(form)
+
+
+class CategoryUpdateView(SessionLoginRequiredMixin, UpdateView):
+    model = Category
+    template_name = 'category_update.html'
+    form_class = CategoryForm
+    context_object_name = 'category'
+
+    def get_success_url(self):
+        return reverse_lazy('category_detail', kwargs={'pk': self.object.pk})
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Category updated successfully!')
+        return super().form_valid(form)
+
+
+class CategoryDeleteView(SessionLoginRequiredMixin, DeleteView):
+    model = Category
+    template_name = 'category_delete.html'
+    context_object_name = 'category'
+    success_url = reverse_lazy('category_list')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Category deleted successfully!')
+        return super().form_valid(form)
+
+
+class AuthorListView(ListView):
+    model = Author
+    template_name = 'author_list.html'
+    context_object_name = 'authors'
+
+    def get_queryset(self):
+        self.filterset = AuthorFilter(self.request.GET, queryset=Author.objects.all().order_by('full_name'))
+        return self.filterset.qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['filter'] = self.filterset
+        return context
+
+
+class AuthorDetailView(DetailView):
+    model = Author
+    template_name = 'author_detail.html'
+    context_object_name = 'author'
+
+
+class AuthorCreateView(SessionLoginRequiredMixin, CreateView):
+    model = Author
+    template_name = 'author_create.html'
+    form_class = AuthorForm
+    success_url = reverse_lazy('author_list')
+
+    def form_valid(self, form):
+        messages.success(self.request, f'Author "{form.instance.full_name}" created!')
+        return super().form_valid(form)
+
+
+class AuthorUpdateView(SessionLoginRequiredMixin, UpdateView):
+    model = Author
+    template_name = 'author_update.html'
+    form_class = AuthorForm
+    context_object_name = 'author'
+
+    def get_success_url(self):
+        return reverse_lazy('author_detail', kwargs={'pk': self.object.pk})
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Author updated successfully!')
+        return super().form_valid(form)
+
+
+class AuthorDeleteView(SessionLoginRequiredMixin, DeleteView):
+    model = Author
+    template_name = 'author_delete.html'
+    context_object_name = 'author'
+    success_url = reverse_lazy('author_list')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Author deleted successfully!')
+        return super().form_valid(form)
+
+
+class BookListView(ListView):
+    model = Book
+    template_name = 'book_list.html'
+    context_object_name = 'books'
+
+    def get_queryset(self):
+        queryset = Book.objects.select_related('category', 'author', 'created_by')
+        if self.request.GET.get('exclude_expensive'):
+            queryset = queryset.exclude(price__gte=1000)
+        self.filterset = BookFilter(self.request.GET, queryset=queryset)
+        return self.filterset.qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['filter'] = self.filterset
+        return context
+
+
+class BookDetailView(DetailView):
+    model = Book
+    template_name = 'book_detail.html'
+    context_object_name = 'book'
+
+    def get_queryset(self):
+        return Book.objects.select_related(
+            'category', 'author', 'created_by'
+        ).prefetch_related('review_set')
+
+
+class BookCreateView(SessionLoginRequiredMixin, CreateView):
+    model = Book
+    template_name = 'book_create.html'
+    form_class = BookForm
+    success_url = reverse_lazy('book_list')
+
+    def form_valid(self, form):
+        form.instance.created_by = get_current_user(self.request)
+        messages.success(self.request, f'Book "{form.instance.title}" created!')
+        return super().form_valid(form)
+
+
+class BookUpdateView(OwnerOrAdminRequiredMixin, UpdateView):
+    model = Book
+    template_name = 'book_update.html'
+    form_class = BookForm
+    context_object_name = 'book'
+    owner_field = 'created_by'
+    fail_redirect = 'book_list'
+
+    def get_success_url(self):
+        return reverse_lazy('book_detail', kwargs={'pk': self.object.pk})
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Book updated successfully!')
+        return super().form_valid(form)
+
+
+class BookDeleteView(OwnerOrAdminRequiredMixin, DeleteView):
+    model = Book
+    template_name = 'book_delete.html'
+    context_object_name = 'book'
+    owner_field = 'created_by'
+    fail_redirect = 'book_list'
+    success_url = reverse_lazy('book_list')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Book deleted successfully!')
+        return super().form_valid(form)
+
+
+class ReviewListView(ListView):
+    model = Review
+    template_name = 'review_list.html'
+    context_object_name = 'reviews'
+
+    def get_queryset(self):
+        self.filterset = ReviewFilter(
+            self.request.GET,
+            queryset=Review.objects.select_related('book', 'user')
+        )
+        return self.filterset.qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['filter'] = self.filterset
+        return context
+
+
+class ReviewDetailView(DetailView):
+    model = Review
+    template_name = 'review_detail.html'
+    context_object_name = 'review'
+
+    def get_queryset(self):
+        return Review.objects.select_related('book', 'user')
+
+
+class ReviewCreateView(SessionLoginRequiredMixin, CreateView):
+    model = Review
+    template_name = 'review_create.html'
+    form_class = ReviewForm
+    success_url = reverse_lazy('review_list')
+
+    def form_valid(self, form):
+        form.instance.user = get_current_user(self.request)
+        messages.success(self.request, 'Review added successfully!')
+        return super().form_valid(form)
+
+
+class ReviewUpdateView(OwnerOrAdminRequiredMixin, UpdateView):
+    model = Review
+    template_name = 'review_update.html'
+    form_class = ReviewForm
+    context_object_name = 'review'
+    owner_field = 'user'
+    fail_redirect = 'review_list'
+
+    def get_success_url(self):
+        return reverse_lazy('review_detail', kwargs={'pk': self.object.pk})
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Review updated successfully!')
+        return super().form_valid(form)
+
+
+class ReviewDeleteView(OwnerOrAdminRequiredMixin, DeleteView):
+    model = Review
+    template_name = 'review_delete.html'
+    context_object_name = 'review'
+    owner_field = 'user'
+    fail_redirect = 'review_list'
+    success_url = reverse_lazy('review_list')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Review deleted successfully!')
+        return super().form_valid(form)

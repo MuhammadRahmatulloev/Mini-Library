@@ -8,7 +8,9 @@ class UserModel(models.Model):
     email = models.EmailField(unique=True)
     password = models.CharField(max_length=300, null=True)
     is_active = models.BooleanField(default=False)
+    is_admin = models.BooleanField(default=False)
     email_token = models.UUIDField(default=uuid.uuid4)
+    otp_code = models.CharField(max_length=6, null=True, blank=True)
     reset_token = models.UUIDField(null=True, blank=True)
 
     def set_password(self, raw_password):
@@ -16,17 +18,17 @@ class UserModel(models.Model):
 
     def check_password(self, raw_password):
         return check_password(raw_password, self.password)
-    
+
     def __str__(self):
         return f'{self.username} - {self.email}'
-    
+
 
 class Category(models.Model):
     name = models.CharField(max_length=120)
 
     def __str__(self):
         return self.name
-    
+
 
 class Author(models.Model):
     full_name = models.CharField(max_length=150)
@@ -34,7 +36,7 @@ class Author(models.Model):
 
     def __str__(self):
         return self.full_name
-    
+
 
 class Book(models.Model):
     title = models.CharField(max_length=120)
@@ -59,5 +61,3 @@ class Review(models.Model):
 
     def __str__(self):
         return f'{self.book} - {self.user}'
-
-

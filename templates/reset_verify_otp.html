@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reset Password — Enter Code — Mini Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<style>
+.otp-inputs {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin: 24px 0;
+}
+.otp-inputs input {
+    width: 52px;
+    height: 60px;
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text);
+    transition: border-color .15s, box-shadow .15s;
+}
+.otp-inputs input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(45,74,62,.12);
+}
+#otp_code { display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-page">
+    <div class="auth-card auth-card--centered">
+
+        <div class="auth-card__icon">🔐</div>
+        <h1 class="auth-card__title">Enter Reset Code</h1>
+        <p class="auth-card__subtitle">
+            We sent a <strong>6-digit code</strong> to<br>
+            <strong>{{ email }}</strong><br><br>
+            Enter it below to reset your password.
+        </p>
+
+        <form method="POST" id="otpForm">
+            {% csrf_token %}
+
+            <div class="otp-inputs" id="otpBoxes">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off">
+                <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="off">
+            </div>
+
+            <input type="hidden" name="otp_code" id="otp_code">
+
+            <button type="submit" class="btn btn--primary auth-form__submit" id="submitBtn" disabled>
+                Verify Code
+            </button>
+        </form>
+
+        <div class="auth-card__divider"><span>or</span></div>
+        <p class="auth-card__small">
+            <a href="{% url 'reset_request' %}" class="auth-card__link">← Request a new code</a>
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const boxes     = Array.from(document.querySelectorAll('.otp-box'));
+    const hidden    = document.getElementById('otp_code');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function updateHidden() {
+        const code = boxes.map(b => b.value).join('');
+        hidden.value = code;
+        submitBtn.disabled = code.length < 6;
+    }
+
+    boxes.forEach((box, idx) => {
+        box.addEventListener('input', e => {
+            box.value = box.value.replace(/\D/g, '').slice(-1);
+            updateHidden();
+            if (box.value && idx < boxes.length - 1) boxes[idx + 1].focus();
+        });
+        box.addEventListener('keydown', e => {
+            if (e.key === 'Backspace' && !box.value && idx > 0) boxes[idx - 1].focus();
+        });
+        box.addEventListener('paste', e => {
+            e.preventDefault();
+            const paste = (e.clipboardData || window.clipboardData)
+                .getData('text').replace(/\D/g, '').slice(0, 6);
+            paste.split('').forEach((ch, i) => { if (boxes[i]) boxes[i].value = ch; });
+            updateHidden();
+            boxes[Math.min(paste.length, boxes.length - 1)].focus();
+        });
+    });
+
+    boxes[0].focus();
+})();
+</script>
+{% endblock %}
